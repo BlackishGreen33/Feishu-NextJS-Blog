@@ -1,6 +1,15 @@
 # Article 身分與永久 Slug alias
 
-本文件負責 Article 身分、Slug 分配、永久 alias、內容同步與 Asset 保留。名詞沿用 [CONTEXT.md](../../../CONTEXT.md)；事件排程另由其 owner 維護。
+本文件說明飛書文件如何發布為站內文章，以及改名、同步與清理媒體時須保留的資料。
+
+## 內容發布名詞
+
+- **Source Document** 是指定飛書知識庫中的來源文件。改名或更換公開路徑不會改變文件身分。
+- **Article** 是由來源文件轉換而成的站內文章。每份文件最多對應一篇文章，包含草稿與隱藏文章。
+- **Publication State** 決定文章能否被公開查詢。草稿預設不公開。
+- **Slug** 是文章網址中可變更的路徑片段。文章身分由 `sourceNodeToken` 決定。
+- **Reconciliation** 是將站內文章與來源文件逐一比對並同步的過程。單篇暫時無法轉換時，保留最後一次成功的結果，繼續處理其他文件。
+- **Asset** 是文章引用的媒體。只要還有文章引用，就保留該媒體。
 
 ## 現行規則與例外
 
@@ -32,12 +41,12 @@
 
 ## 歷史判斷及理由
 
-| 判斷                             | 理由與目前狀態                                                                                 | 來源                                                                                                                                                                                                                                            |
-| -------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 改名保留舊路徑並清理舊 artifact  | 舊連結應找到同一 Article；殘留 JSON 不能使舊路徑繼續回傳過期內容。現行有效。                   | [a755b42](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/a755b425b905f0d02017dd330698fff550c469fc)                                                                                                                                |
-| 讀取與重用 artifact 必須核對身分 | Slug 與檔案存在不足以證明內容屬於正確 Source Document。現行有效。                              | [e38cd14](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/e38cd1422bed1e81738680a094af35529dfbe3ea)、[對應回歸測試 c6cbe6a](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/c6cbe6a34cb6cc571bc53b05748aefdfb581c092) |
-| alias 永久保留且不得重用         | 舊網址不能日後指向另一篇 Article。原先寫於 CONTEXT.md 的規則移到本 owner，名詞定義仍留在原處。 | [901fd1e](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/901fd1e981df93496837c6074dbcc196b7886612)                                                                                                                                |
-| 儲存讀取區分缺檔與損壞資料       | 2026-10-22 治理試點：只驗證既有消費欄位，避免收緊合法契約；損壞資料不能進入同步清理。          | [資料契約](../../common/schemas/blog.ts)、[儲存及同步操作測試](../../__tests__/server/blog/storage.test.ts)                                                                                                                                     |
+| 判斷                             | 理由與目前狀態                                                                        | 來源                                                                                                                                                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 改名保留舊路徑並清理舊 artifact  | 舊連結應找到同一 Article；殘留 JSON 不能使舊路徑繼續回傳過期內容。現行有效。          | [a755b42](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/a755b425b905f0d02017dd330698fff550c469fc)                                                                                                                                |
+| 讀取與重用 artifact 必須核對身分 | Slug 與檔案存在不足以證明內容屬於正確 Source Document。現行有效。                     | [e38cd14](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/e38cd1422bed1e81738680a094af35529dfbe3ea)、[對應回歸測試 c6cbe6a](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/c6cbe6a34cb6cc571bc53b05748aefdfb581c092) |
+| alias 永久保留且不得重用         | 舊網址不能日後指向另一篇 Article。                                                    | [901fd1e](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/901fd1e981df93496837c6074dbcc196b7886612)                                                                                                                                |
+| 儲存讀取區分缺檔與損壞資料       | 2026-10-22 治理試點：只驗證既有消費欄位，避免收緊合法契約；損壞資料不能進入同步清理。 | [資料契約](../../common/schemas/blog.ts)、[儲存及同步操作測試](../../__tests__/server/blog/storage.test.ts)                                                                                                                                     |
 
 ## 對應驗證
 
@@ -55,7 +64,6 @@
 ## 子索引與跨域連結
 
 - [伺服器業務索引](../BUSINESS.md)
-- [內容發布名詞](../../../CONTEXT.md)
 - [公開閱讀與 URL 狀態](../../modules/blog/BUSINESS.md)
 - [事件同步、queue 與 lease](sync-trigger/BUSINESS.md)
 
