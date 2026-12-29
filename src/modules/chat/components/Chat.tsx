@@ -103,7 +103,7 @@ const Chat = ({ isWidget = false }: { isWidget?: boolean }) => {
   );
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Auth-dependent server read initializes loading; retain the existing subscription/reload timing.
+    // oxlint-disable-next-line react/set-state-in-effect -- Auth-dependent server read initializes loading; retain the existing subscription/reload timing.
     void loadMessages();
   }, [loadMessages]);
 

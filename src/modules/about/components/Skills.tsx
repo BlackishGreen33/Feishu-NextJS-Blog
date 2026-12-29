@@ -18,7 +18,7 @@ const Skills = () => {
 
   useEffect(() => {
     // One browser initialization keeps SSR placeholders stable; random values never run during render.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setSkillRows(
       Array.from({ length: 3 }, () =>
         Object.entries(STACKS).sort(() => Math.random() - 0.5),

@@ -25,7 +25,7 @@ const Image = (props: ImageProps) => {
 
   useEffect(() => {
     // A changed external image source resets its loading/fallback lifecycle.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true);
     setCurrentSrc(src);
   }, [src]);

@@ -72,7 +72,6 @@ const main = async () => {
       'scripts',
       'data',
       'public',
-      'patches',
       'package.json',
       'pnpm-lock.yaml',
       'tsconfig.json',

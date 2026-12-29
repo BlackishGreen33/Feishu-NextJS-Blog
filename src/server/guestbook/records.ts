@@ -117,8 +117,6 @@ export const decodeCursor = (value?: string | null): GuestbookCursor | null => {
   } catch {
     return null;
   }
-
-  return null;
 };
 
 export const getSnapshotMessages = (snapshot: DataSnapshot) => {

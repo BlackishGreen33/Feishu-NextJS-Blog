@@ -28,7 +28,7 @@ const NowPlayingCard = ({
       (playingData?.artist?.length > 20 ? '...' : '');
 
   const handleOpenSongUrl = (url?: string) => {
-    url && window.open(url, '_blank');
+    if (url) window.open(url, '_blank');
   };
 
   const handleMusicToggle = () => setExpand(!expand);

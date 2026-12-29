@@ -110,7 +110,7 @@ const BlogListNew = () => {
     const queryPage = Number(router.query.page);
     const nextPage =
       Number.isInteger(queryPage) && queryPage >= 1 ? queryPage : 1;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Pages Router query is external state; preserve shallow navigation and Back/Forward page synchronization.
+    // oxlint-disable-next-line react/set-state-in-effect -- Pages Router query is external state; preserve shallow navigation and Back/Forward page synchronization.
     setPage((currentPage) =>
       currentPage === nextPage ? currentPage : nextPage,
     );

@@ -211,7 +211,7 @@ const AiResponses = ({
 
   useEffect(() => {
     if (!response && isStreaming) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- A new external stream must clear the previous typewriter state and timers.
+      // oxlint-disable-next-line react/set-state-in-effect -- A new external stream must clear the previous typewriter state and timers.
       resetTypingState();
       return;
     }

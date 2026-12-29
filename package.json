@@ -12,8 +12,8 @@
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx --max-warnings 0",
-    "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix && corepack pnpm format",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix . && corepack pnpm format",
     "check:business": "node scripts/check-business.mjs",
     "typecheck": "tsc --noEmit --incremental false",
     "format": "prettier --write .",
@@ -90,13 +90,12 @@
     "@types/react-dom": "19.2.3",
     "@types/react-syntax-highlighter": "^15.5.13",
     "autoprefixer": "10.5.0",
-    "eslint": "9.39.4",
-    "eslint-config-next": "16.4.1",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-simple-import-sort": "^13.0.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
     "next-sitemap": "^4.2.3",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
     "postcss": "8.5.25",
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.7.2",
@@ -116,6 +115,7 @@
       "@protobufjs/utf8": "1.1.1",
       "brace-expansion": "5.0.12",
       "dompurify": "3.4.17",
+      "eslint-plugin-simple-import-sort>eslint": "-",
       "fast-glob": "3.3.3",
       "fast-xml-builder": "1.1.7",
       "follow-redirects": "1.16.1",
@@ -135,9 +135,6 @@
       "websocket-driver": "0.7.5",
       "ws@8": "8.21.0",
       "yaml@1": "1.10.3"
-    },
-    "patchedDependencies": {
-      "brace-expansion@5.0.12": "patches/brace-expansion@5.0.12.patch"
     }
   }
 }

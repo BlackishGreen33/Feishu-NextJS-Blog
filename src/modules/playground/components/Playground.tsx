@@ -27,7 +27,7 @@ const Playground = ({
 
   const handleRunCode = () => {
     // Capturing console is the playground product behavior, not a debug log.
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     const originalConsoleLog = console.log;
     try {
       setError(false);
@@ -35,12 +35,12 @@ const Playground = ({
       let capturedConsoleOutput = '';
       let result: unknown;
       try {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log = (message: unknown) =>
           (capturedConsoleOutput += `${message}\n`);
         result = (new Function(code) as () => unknown)();
       } finally {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log = originalConsoleLog;
       }
       setOutput(capturedConsoleOutput + (result == null ? '' : String(result)));

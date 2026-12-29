@@ -28,7 +28,6 @@ const LanguageSwitcher = ({ compact = false }: LanguageSwitcherProps) => {
       return;
     }
 
-    // eslint-disable-next-line react-hooks/immutability
     document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=${ONE_YEAR_IN_SECONDS}; samesite=lax`;
 
     await router.push({ pathname, query }, asPath, { locale: nextLocale });

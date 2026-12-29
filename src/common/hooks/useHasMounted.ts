@@ -5,7 +5,7 @@ const useHasMounted = () => {
 
   useEffect(() => {
     // SSR and first hydration must use the same placeholder before browser-only UI mounts.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setHasMounted(true);
   }, []);
 

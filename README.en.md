@@ -88,7 +88,7 @@ flowchart LR
 | Data Fetching        | SWR, Axios                                  |
 | Storage              | Local filesystem, Vercel Blob               |
 | Interactive Features | Firebase, command palette, JS playground    |
-| Quality Gates        | ESLint, Prettier, TypeScript, Rstest        |
+| Quality Gates        | Oxlint, Prettier, TypeScript, Rstest        |
 
 ## Project Layout
 

@@ -12,7 +12,7 @@
 
 - Node.js：本機與 CI 使用 **Node 24 LTS**，版本來源為 `.nvmrc`
 - 套件管理：`pnpm@10.32.1`
-- 透過 `corepack pnpm` 執行命令，避免 PATH 中其他 pnpm 版本忽略本專案的 overrides／patches
+- 透過 `corepack pnpm` 執行命令，避免 PATH 中其他 pnpm 版本忽略本專案的 overrides
 - 前端：Next.js 16、React 19、TypeScript、Tailwind CSS
 - 資料/服務：SWR、Firebase、Vercel Blob、Feishu Open API
 - 測試：Rstest（允許空測試集），建置後以 HTTP 驗收主要流程
@@ -64,10 +64,10 @@
 
 - TypeScript 使用 strict 模式；全域啟用 unused、explicit-any、Promise 與 no-unsafe-\* 規則。不可信資料先用 unknown 與領域 schema 驗證。
 - 正式來源 max-lines 為 400、測試 1000 有效行（略過空白／註解）；產生檔、型別宣告與明確列出的純宣告資料除外，不另設不透明的行數檢查器。
-- 恢復 React purity／set-state-in-effect／static-components；必要外部初始化例外只限單行，附理由及行為測試。不要用 microtask 隱藏 state 同步。
+- 保留 React purity／set-state-in-effect／static-components；必要外部初始化例外只限單行，附理由並驗證行為。不要用 microtask 隱藏 state 同步。
 - no-unused-vars 的 ignoreRestSiblings 僅支援刻意移除欄位再傳 rest 的慣例；一般未使用變數仍為錯誤。
-- 伺服器與 CLI 使用 ESLint no-console 的內建 allow；瀏覽器 console 擷取僅限 Playground 產品區塊，其他 debug log 仍禁止。
-- 依照既有 import 排序規則，保持 `simple-import-sort` 可通過。
+- 伺服器與 CLI 使用 Oxlint no-console 的內建 allow；瀏覽器 console 擷取僅限 Playground 產品區塊，其他 debug log 仍禁止。
+- Oxlint 透過 JavaScript 外掛 `simple-import-sort` 檢查 import 與 export 排序。
 - 延續現有 alias 匯入風格，優先用 `@/`，不要無意義地改成很深的相對路徑。
 - 沿用現有 JSON 回應風格；本 repo 常見格式為：
   - 成功：`{ status: true, data: ... }`
@@ -80,7 +80,7 @@
 - 安裝依賴：`corepack pnpm install`
 - 開發：`corepack pnpm dev`
 - 手動同步飛書：`corepack pnpm feishu:sync`
-- Lint：`corepack pnpm lint`
+- Oxlint（含 TypeScript 型別規則）：`corepack pnpm lint`
 - 型別檢查：`corepack pnpm typecheck`
 - 測試：`corepack pnpm test`
 - 建置：`corepack pnpm build`

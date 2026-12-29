@@ -7,8 +7,10 @@ const useLoading = () => {
 
   useEffect(() => {
     // Readiness is an external Router signal; preserve the loading latch after the first ready event.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    router.isReady && setIsLoading(false);
+    if (router.isReady) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setIsLoading(false);
+    }
   }, [router.isReady]);
 
   return isLoading;

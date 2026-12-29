@@ -202,7 +202,7 @@ const CommandPalette = () => {
 
   useEffect(() => {
     if (!isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Closing the external dialog resets its input and request state.
+      // oxlint-disable-next-line react/set-state-in-effect -- Closing the external dialog resets its input and request state.
       setQuery('');
       handleAiClose();
     }

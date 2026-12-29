@@ -14,7 +14,7 @@ const CareerList = () => {
   const [asOf, setAsOf] = useState<number | null>(null);
   useEffect(() => {
     // Read the browser clock after hydration, once for the list and all cards.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setAsOf(Date.now());
   }, []);
 

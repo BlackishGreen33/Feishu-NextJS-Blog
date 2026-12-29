@@ -8,7 +8,7 @@ const useIsMobile = () => {
   useEffect(() => {
     if (width === undefined) return;
     // Preserve the initial 769px state, then synchronize the external viewport using the existing 821px breakpoint.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setIsMobile(width < 821);
   }, [width]);
 

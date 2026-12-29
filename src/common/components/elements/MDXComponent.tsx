@@ -296,7 +296,7 @@ const MDXComponent = ({
           delete domProps['src-height'];
 
           return (
-            // eslint-disable-next-line @next/next/no-img-element
+            // oxlint-disable-next-line nextjs/no-img-element
             <img
               {...(domProps as typeof props)}
               alt={props.alt || ''}
