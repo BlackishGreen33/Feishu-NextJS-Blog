@@ -13,6 +13,6 @@
 - 動態 Function 的回傳邊界為 unknown，顯示時才轉文字，沒有以 any 擴散到元件狀態。
 - 2026-10-23 修正原先只在成功路徑還原 console 的缺陷。沿用同步執行模型，將還原移至 finally，避免錯誤後的網站輸出繼續被 Playground 擷取。
 
-## 對應驗證
+## 驗收重點
 
-- [互動測試](../../__tests__/components/Playground.test.tsx)：編輯、console、回傳值、三類錯誤的 console 還原、回傳物件格式化與錯誤後再次執行。
+- 確認輸出與回傳物件能正確顯示，執行失敗後能還原 console 並再次執行。

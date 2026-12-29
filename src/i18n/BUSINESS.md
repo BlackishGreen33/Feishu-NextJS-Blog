@@ -12,6 +12,6 @@
 - 本輪保留既有三語與無 prefix 預設語言，僅明確處理 async 事件回呼；不能因型別收緊改寫網站永久路徑或清掉 query。
 - 顯示與水合策略連回 [共通互動 owner](../common/components/elements/BUSINESS.md)，不在這裡重複主題或 mobile 規則。
 
-## 對應驗證
+## 驗收重點
 
-- [locale／SEO 與掛載測試](../__tests__/components/site-interaction.test.tsx)：切換保留頁面 query、cookie、目前語言 no-op、prefix／query／hash 正規化與未知語言。
+- 確認切換語言保留查詢參數、寫入 cookie，且網址前綴、錨點與 SEO 連結符合所選語言。

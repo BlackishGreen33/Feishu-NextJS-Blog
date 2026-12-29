@@ -13,7 +13,6 @@
 - `f5279ff` 保留本地 MDX 入口；本輪沒有新增課程或把空分類填入示例產品內容。移除衍生 state 是為了資料與導航同時更新，不增加額外效果同步層。
 - 直接 join 未驗證 category 原本可越過內容目錄；驗證放在共用 loader，API 與靜態資料入口共用，不只限制單一路由。
 
-## 對應驗證
+## 驗收重點
 
-- [內容檔案契約](../../__tests__/server/learn-content.test.ts)：系統暫存 MDX、缺內容、路徑穿越與異型 metadata，不更動倉庫內容。
-- [閱讀與切換](../../__tests__/components/ContentDetail.test.tsx)、[Playground 操作](../../__tests__/components/Playground.test.tsx)。
+- 檢查缺少 MDX、路徑越界與 metadata 格式錯誤時的處理，以及章節切換與 Playground 操作。

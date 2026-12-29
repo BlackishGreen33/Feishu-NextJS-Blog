@@ -11,9 +11,7 @@
 
 2026-10-22 治理把 request／取消狀態從 CommandPalette 下沉至 hook；現有呼叫、顯示與 callback 完成時機保留。
 
-- [Hook 操作](../../__tests__/components/useAiAssistant.test.ts)：取消與忽略舊 callback。
-- [顯示測試](components/AiResponses.test.tsx)：串流與 typewriter 狀態。
-- [Markdown 正規化](libs/normalizeStreamingMarkdown.test.ts)：既有分段顯示相容。
+- 確認取消後忽略舊回呼，重新提問時重設打字動畫，並檢查串流 Markdown 的分段顯示。
 
 ## 子索引與跨域連結
 

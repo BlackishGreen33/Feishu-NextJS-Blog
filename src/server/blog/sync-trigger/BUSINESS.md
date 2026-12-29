@@ -20,12 +20,9 @@
 
 來源：[事件同步 0ec8632](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/0ec8632)、[加密 challenge c7fd3a5](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/c7fd3a5)、[冷快取 lease a472e6c](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/a472e6c)。
 
-## 對應驗證
+## 驗收重點
 
-- [Webhook 驗證](../../../__tests__/server/blog/feishu-webhook.test.ts)：明文／加密 challenge、token、簽章、重播與大小限制。
-- [Trigger 操作](../../../__tests__/server/blog/sync-trigger.test.ts)：去重、debounce、generation、lease、失敗與 cron。
-- [Firebase store](../../../__tests__/server/blog/sync-trigger-firebase.test.ts)：transaction 競爭及冷快取。
-- [Queue consumer](../../../__tests__/server/blog/sync-queue-consumer.test.ts)：合法／錯誤 payload、重試上限及耗盡記錄。
+- 檢查 webhook 驗證、重播限制、事件去重與延遲合併。確認 Firebase transaction 處理競爭及冷快取，queue 拒絕無效訊息並記錄重試耗盡。
 
 ## 子索引與跨域連結
 

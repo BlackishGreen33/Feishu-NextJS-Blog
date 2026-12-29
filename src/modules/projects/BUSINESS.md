@@ -12,7 +12,7 @@
 - `5d02ab1` 修正匿名 REST 被拒時仍可使用 Admin 讀取，並補齊 Next.js 可序列化 DTO；本輪保留該授權與舊資料契約。
 - 本輪將 UI 原本直接 JSON.parse 的 stacks 消費改為共享驗證，沒有更動資料庫或寫回舊資料。
 
-## 對應驗證
+## 驗收重點
 
-- [Firebase 操作測試](../../__tests__/server/firebase-db.test.ts)：認證／REST、可見性、排序、slug、序列化、缺設定與失敗。
+- 檢查 Firebase 認證、可見性、排序、Slug、序列化與來源失敗時的行為。
 - [schema](../../common/schemas/projects.ts)是 DTO 與 stacks 消費契約來源。

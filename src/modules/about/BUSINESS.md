@@ -15,8 +15,6 @@
 - 這些規則屬經歷／技能展示，不下放到 Date helper 或每個圖示的 BUSINESS.md。
 - 本輪只替換頁籤及時間軸表現，沿用既有 framer-motion、圖示與共用 Radix 語意色票，未引入 UI 套件或改寫履歷內容。第三方來源及授權見[共用聲明](../../common/components/elements/THIRD_PARTY_NOTICES.md)。
 
-## 對應驗證
+## 驗收重點
 
-- [經歷與教育互動](../../__tests__/components/CareerList.test.tsx)：固定時鐘、排序、在職期間、日期文字、外連、展開與空狀態。
-- [頁籤互動](../../__tests__/components/elements/Tabs.test.tsx)：手動鍵盤選取、焦點、面板關聯與內容切換。
-- [掛載與 locale](../../__tests__/components/site-interaction.test.tsx)、型別與 React lint 檢查。
+- 檢查經歷排序、在職期間、外連與空狀態。以鍵盤切換頁籤時，確認焦點與面板內容一致。

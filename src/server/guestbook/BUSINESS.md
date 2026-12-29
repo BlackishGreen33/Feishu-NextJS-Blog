@@ -18,10 +18,9 @@
 - [e999a41](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/e999a41)保留缺 RTDB index 的 fallback，避免舊配置直接使留言板不可讀。
 - 2026-10-22 治理新增 exported 操作測試，重現同時間戳在 indexed／fallback 路徑出現 c、b、c 的重複頁；現在兩條路徑共用排序比較器，得到 c、b、a。這是分頁正確性修正，未新增排序政策或任意收緊合法欄位。
 
-## 對應驗證
+## 驗收重點
 
-- [操作與權限](../../__tests__/server/guestbook.test.ts)：匿名、作者、其他使用者、管理員、舊資料、同時戳分頁、缺 index、速率及 id 邊界。
-- [瀏覽器讀取](../../__tests__/services/guestbook.test.ts)：回應驗證及既有錯誤訊息。
+- 檢查匿名、作者與管理員權限，同時間戳分頁、缺少索引、速率限制、瀏覽器回應驗證與錯誤訊息。
 - [UI 載入與送出](../../modules/chat/BUSINESS.md)：失敗保留輸入及外部初始化例外。
 
 ## 子索引與跨域連結

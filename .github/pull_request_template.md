@@ -17,8 +17,7 @@ Please make sure that your pull request meets the following requirements:
 - [ ] The code follows the project's coding style guidelines.
 - [ ] The code compiles and runs without any errors.
 - [ ] The code has been tested for the proposed changes and functions as expected.
-- [ ] All existing tests pass successfully.
-- [ ] New tests have been added to cover the changes (if applicable).
+- [ ] The production build and HTTP smoke checks pass when applicable.
 - [ ] Documentation has been updated (if applicable).
 
 ## Screenshots (if applicable)

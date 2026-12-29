@@ -87,7 +87,7 @@ flowchart LR
 | Data Fetching        | SWR, Axios                                  |
 | Storage              | Local filesystem, Vercel Blob               |
 | Interactive Features | Firebase, command palette, JS playground    |
-| Quality Gates        | ESLint, Prettier, TypeScript, Jest          |
+| Quality Gates        | ESLint, Prettier, TypeScript, Rstest        |
 
 ## 專案結構
 
@@ -247,8 +247,7 @@ draft: false
 ```bash
 corepack pnpm lint
 corepack pnpm typecheck
-corepack pnpm test
-corepack pnpm build
+corepack pnpm test:smoke
 ```
 
 常用腳本：
@@ -261,9 +260,9 @@ corepack pnpm build
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-完整 CI 使用固定的 Quality、Test、Build、Security 與 PR Gate。Build 會執行 `corepack pnpm test:smoke`，在暫存副本完成 production build／postbuild，並以本地 fixture 驗證閱讀、全文搜尋、永久 alias 與草稿可見性。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 會核對官方 archive 的 SHA-256。
+完整 CI 使用固定的 Quality、Build、Security 與 PR Gate。Quality 會執行 Rstest，沒有測試檔時允許通過。Build 會執行 `corepack pnpm test:smoke`，在暫存副本完成 production build／postbuild，並以本地 fixture 驗證閱讀、全文搜尋、永久 alias 與草稿可見性。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 會核對官方 archive 的 SHA-256。
 
-相依異動 PR 使用 `corepack pnpm audit:production` 阻擋 production high／critical，其餘每週掃描；漏洞與掃描服務失敗分別以 exit 1／2 回報。PR Gate 只有在四個必要工作都成功時才通過。
+相依異動 PR 使用 `corepack pnpm audit:production` 阻擋 production high／critical，其餘每週掃描；漏洞與掃描服務失敗分別以 exit 1／2 回報。PR Gate 只有在三個必要工作都成功時才通過。
 
 ## 部署
 

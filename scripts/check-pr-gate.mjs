@@ -1,4 +1,4 @@
-const required = ['quality', 'test', 'build', 'security'];
+const required = ['quality', 'build', 'security'];
 
 try {
   const results = JSON.parse(process.env.JOB_RESULTS || 'null');

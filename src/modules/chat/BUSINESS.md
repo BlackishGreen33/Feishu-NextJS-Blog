@@ -11,8 +11,7 @@
 
 2026-10-22 治理保留載入與失敗重試語意，沒有用延遲到 microtask 的方式隱藏 React 診斷。
 
-- [輸入互動](../../__tests__/components/ChatInput.test.tsx)：失敗重試與成功清空。
-- [缺設定初始化](../../__tests__/components/useFirebaseGuestbookAuth.test.ts)：不連線 Firebase，loading 能結束。
+- 確認送出失敗可重試、成功後清空輸入，缺少 Firebase 設定時能結束載入。
 
 ## 子索引與跨域連結
 

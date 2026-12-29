@@ -14,6 +14,6 @@
 - `31ab4b5` 將 HTML 清洗集中於渲染邊界；本輪保留成熟 sanitizer，遞迴清洗與顯示各有驗證。
 - 刪除全專案搜尋確認沒有消費者的 DEV 文章列表／詳情／views 函式；現行文章與 views 已走 Feishu／Firebase。沒有移除仍使用的評論出口。
 
-## 對應驗證
+## 驗收重點
 
-- [來源契約](../../../__tests__/services/devto.test.ts)、[handler](../../../__tests__/server/comments-api.test.ts)、[實際清洗 pipeline](../../../__tests__/server/blog/htmlSanitizer.test.ts)、[顯示](../../../__tests__/components/blog/CommentItem.test.tsx)。
+- 確認來源回應通過資料契約，並檢查頂層與巢狀評論的 HTML 都已清洗。

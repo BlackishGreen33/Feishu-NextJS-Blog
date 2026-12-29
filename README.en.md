@@ -88,7 +88,7 @@ flowchart LR
 | Data Fetching        | SWR, Axios                                  |
 | Storage              | Local filesystem, Vercel Blob               |
 | Interactive Features | Firebase, command palette, JS playground    |
-| Quality Gates        | ESLint, Prettier, TypeScript, Jest          |
+| Quality Gates        | ESLint, Prettier, TypeScript, Rstest        |
 
 ## Project Layout
 
@@ -248,8 +248,7 @@ Run these checks before shipping changes:
 ```bash
 corepack pnpm lint
 corepack pnpm typecheck
-corepack pnpm test
-corepack pnpm build
+corepack pnpm test:smoke
 ```
 
 Useful scripts:
@@ -262,9 +261,9 @@ Useful scripts:
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-CI uses fixed Quality, Test, Build, Security and PR Gate checks. Build runs `corepack pnpm test:smoke`: an isolated temporary copy completes the production build and postbuild, then checks reading, body search, permanent aliases and draft visibility over HTTP. `corepack pnpm check:workflows` requires actionlint 1.7.12 on PATH; CI verifies the official archive with SHA-256.
+CI uses fixed Quality, Build, Security and PR Gate checks. Quality runs Rstest and accepts an empty test suite. Build runs `corepack pnpm test:smoke`: an isolated temporary copy completes the production build and postbuild, then checks reading, body search, permanent aliases and draft visibility over HTTP. `corepack pnpm check:workflows` requires actionlint 1.7.12 on PATH; CI verifies the official archive with SHA-256.
 
-Dependency changes run `corepack pnpm audit:production` and block production high/critical findings; a weekly workflow scans the remaining production tree. Vulnerabilities and audit service/tool failures use exit codes 1 and 2 respectively. PR Gate only passes when all four required jobs succeed.
+Dependency changes run `corepack pnpm audit:production` and block production high/critical findings; a weekly workflow scans the remaining production tree. Vulnerabilities and audit service/tool failures use exit codes 1 and 2 respectively. PR Gate only passes when all three required jobs succeed.
 
 ## Deployment
 

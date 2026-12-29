@@ -15,7 +15,7 @@
 - 透過 `corepack pnpm` 執行命令，避免 PATH 中其他 pnpm 版本忽略本專案的 overrides／patches
 - 前端：Next.js 16、React 19、TypeScript、Tailwind CSS
 - 資料/服務：SWR、Firebase、Vercel Blob、Feishu Open API
-- 測試：Jest + Testing Library
+- 測試：Rstest（允許空測試集），建置後以 HTTP 驗收主要流程
 - 路徑別名：
   - `@/*` -> `src/*`
 
@@ -65,7 +65,7 @@
 - TypeScript 使用 strict 模式；全域啟用 unused、explicit-any、Promise 與 no-unsafe-\* 規則。不可信資料先用 unknown 與領域 schema 驗證。
 - 正式來源 max-lines 為 400、測試 1000 有效行（略過空白／註解）；產生檔、型別宣告與明確列出的純宣告資料除外，不另設不透明的行數檢查器。
 - 恢復 React purity／set-state-in-effect／static-components；必要外部初始化例外只限單行，附理由及行為測試。不要用 microtask 隱藏 state 同步。
-- no-unused-vars 的 ignoreRestSiblings 僅支援刻意移除欄位再傳 rest 的慣例；一般未使用變數仍為錯誤。Jest 非對稱 matcher 是 unknown 期望值，不把其 any 型別帶入正式介面。
+- no-unused-vars 的 ignoreRestSiblings 僅支援刻意移除欄位再傳 rest 的慣例；一般未使用變數仍為錯誤。
 - 伺服器與 CLI 使用 ESLint no-console 的內建 allow；瀏覽器 console 擷取僅限 Playground 產品區塊，其他 debug log 仍禁止。
 - 依照既有 import 排序規則，保持 `simple-import-sort` 可通過。
 - 延續現有 alias 匯入風格，優先用 `@/`，不要無意義地改成很深的相對路徑。
@@ -91,25 +91,24 @@
 做完程式碼修改後，至少依影響範圍執行對應檢查：
 
 - 一般修改：`corepack pnpm lint && corepack pnpm typecheck`
-- 邏輯或資料流修改：再加 `corepack pnpm test`
-- 路由、Next.js 配置、SSR/資料取得、建置流程變更：再加 `corepack pnpm build`
+- 邏輯或資料流修改：驗證實際輸入與輸出。Rstest 允許零個測試，不能以空測試集通過作為驗收依據。
+- 路由、Next.js 配置、SSR/資料取得、建置流程變更：執行 `corepack pnpm test:smoke`
 - 飛書同步相關修改：至少確認
   - 無憑證時 optional sync 仍會安全跳過
   - 本地文章索引 / 文章讀取流程未被破壞
 
 ## CI 與提交規則
 
-- GitHub Actions 的 Quality、Test、Build 分別執行品質、測試與無正式憑證建置；目前會跑：
+- GitHub Actions 的 Quality 執行以下檢查
   - `corepack pnpm lint`
   - `corepack pnpm typecheck`
+  - `corepack pnpm test`
   - `corepack pnpm format:check`
   - `corepack pnpm check:business`
-- `corepack pnpm check:workflows`（actionlint 1.7.12 須在 PATH；CI 以官方 archive SHA-256 核對後安裝）
-  - `corepack pnpm test:ci`
-  - `corepack pnpm build`
+  - `corepack pnpm check:workflows`（actionlint 1.7.12 須在 PATH，CI 以官方 archive SHA-256 核對後安裝）
 - Build job 使用 `corepack pnpm test:smoke`：複製建置輸入與依賴至系統暫存目錄、排除正式憑證，執行完整 production build／postbuild 與閱讀、全文搜尋、locale alias／草稿 HTTP 檢查，結束後清理。
 - Security 在相依異動 PR 執行 `corepack pnpm audit:production`，其餘 production tree 每週掃描。exit 1 表示 high／critical，exit 2 表示掃描服務／工具失敗；兩者都阻擋對應檢查，不能忽略未知結果。
-- PR Gate 必須確認 Quality、Test、Build、Security 全部成功；必要工作 cancelled／skipped 也失敗。
+- PR Gate 必須確認 Quality、Build、Security 全部成功；必要工作 cancelled／skipped 也失敗。
 - 新的 workflow 與 main 保護只在安全基線完成後啟用；本機準備完成不等於已執行遠端 CI 或更動 branch protection。
 - 業務規則由根 `BUSINESS.md` 逐層索引；規則變動須更新對應 owner，未影響規則時在 PR 說明理由。結構檢查不替代語義審查。
 - Husky `pre-commit` 會執行 `corepack pnpm lint-staged`

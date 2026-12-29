@@ -14,6 +14,6 @@
 - 外部 JSON 驗證限於實際消費的欄位，保留額外欄位；不引入第二套 request/cache 設施，前端沿用 SWR。
 - WakaTime 官方將 API key 限於外掛上傳活動，讀取統計改用 OAuth access token。personal token 頁面目前沒有 scope 選項，因此以私人 OAuth App 的 authorization-code flow 限定 read_stats，不公開上架；網站不新增 token 刷新流程，過期時須另行安全更新 access token，維持既有 API 與來源失敗隔離。[官方認證文件](https://wakatime.com/developers#authentication)
 
-## 對應驗證
+## 驗收重點
 
-- [外部展示測試](../../__tests__/services/external-displays.test.ts)：缺設定不呼叫來源、GraphQL 異型轉公開、公開失敗、WakaTime 雙端點 Bearer 認證、不回退 API key、401／403 空狀態及前三名語言。
+- 檢查缺少設定、GraphQL 回應格式錯誤與公開來源失敗時的顯示。確認 WakaTime 兩個端點使用 Bearer 認證，401／403 時不改用 API key。

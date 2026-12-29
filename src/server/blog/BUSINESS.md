@@ -46,20 +46,13 @@
 | 改名保留舊路徑並清理舊 artifact  | 舊連結應找到同一 Article；殘留 JSON 不能使舊路徑繼續回傳過期內容。現行有效。          | [a755b42](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/a755b425b905f0d02017dd330698fff550c469fc)                                                                                                                                |
 | 讀取與重用 artifact 必須核對身分 | Slug 與檔案存在不足以證明內容屬於正確 Source Document。現行有效。                     | [e38cd14](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/e38cd1422bed1e81738680a094af35529dfbe3ea)、[對應回歸測試 c6cbe6a](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/c6cbe6a34cb6cc571bc53b05748aefdfb581c092) |
 | alias 永久保留且不得重用         | 舊網址不能日後指向另一篇 Article。                                                    | [901fd1e](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/901fd1e981df93496837c6074dbcc196b7886612)                                                                                                                                |
-| 儲存讀取區分缺檔與損壞資料       | 2026-10-22 治理試點：只驗證既有消費欄位，避免收緊合法契約；損壞資料不能進入同步清理。 | [資料契約](../../common/schemas/blog.ts)、[儲存及同步操作測試](../../__tests__/server/blog/storage.test.ts)                                                                                                                                     |
+| 儲存讀取區分缺檔與損壞資料       | 2026-10-22 治理試點：只驗證既有消費欄位，避免收緊合法契約；損壞資料不能進入同步清理。 | [資料契約](../../common/schemas/blog.ts)、[儲存實作](storage.ts)                                                                                                                                                                                |
 
-## 對應驗證
-
-驗證沿用 module 的既有 interface，不只測內部 Slug helper：
+## 驗收重點
 
 2026-10-23 正式站的 CSS 舊網址揭露未編碼中文轉址造成 500；先前 fixture 僅有 ASCII Slug。現以實際中文新舊 Slug 驗證三個語系，避免將有效 alias 的資料查詢成功誤當成 HTTP 轉址成功。
 
-- [同步契約測試](../../__tests__/server/blog/sync.test.ts)：改名、index 回復 Slug、錯誤身分 artifact 不重用，以及永久 alias 不再成為 active Slug。
-- [查詢契約測試](../../__tests__/server/blog/repository.test.ts)：舊 JSON 不直接公開、active Slug 下的錯誤身分拒絕、alias 導向及目標身分不符時拒絕。
-- [詳情路由測試](../../__tests__/server/blog-page.test.ts)：ASCII／中文舊路徑在繁中、英文、簡中保持永久 redirect，目標 URI 可安全寫入 HTTP header。[production HTTP smoke](../../../scripts/smoke-build.ts) 以實際 Next 建置驗證三語系中文 alias 回 308、目標閱讀及搜尋正常。
-- [儲存操作測試](../../__tests__/server/blog/storage.test.ts)：seed fallback、local／Blob 快取、舊資料與額外欄位相容、損壞資料拒絕，以及同步不發布或刪除。
-- [Feishu 操作測試](../../__tests__/server/blog/feishu.test.ts)：限流、下載 headers、清單完整性與 renderer 相容正規化。
-- [Asset 操作測試](../../__tests__/server/blog/assets.test.ts)：多個 Article 消費端共用下載與最後引用消失後才刪除；刪除失敗保留由同步契約測試涵蓋。
+- [建置後 HTTP 驗收](../../../scripts/smoke-build.ts)會啟動 Next.js，確認三個語系的中文舊網址回傳 308、目標文章能閱讀與搜尋，並拒絕草稿及身分不符的轉址。
 
 ## 子索引與跨域連結
 

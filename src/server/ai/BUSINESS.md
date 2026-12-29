@@ -11,12 +11,11 @@
 
 ## 歷史判斷及理由
 
-2026-10-22 治理以成熟 parser 取代自製協定解析。測試先重現跨 chunk CRLF 過早分段，以及 headers 前取消時外層 catch 未等到 Promise 的問題；前者交由 parser 處理，後者以必要 await 保留 499 介面。Jest 透過 Next 既有 transpilePackages 僅轉譯 ESM-only 的 eventsource-parser。
+2026-10-22 治理以成熟 parser 取代自製協定解析。測試先重現跨 chunk CRLF 過早分段，以及 headers 前取消時外層 catch 未等到 Promise 的問題；前者交由 parser 處理，後者以必要 await 保留 499 介面。
 
-## 對應驗證
+## 驗收重點
 
-- [SSE 協定](../../__tests__/common/sse.test.ts)：每個 chunk 切點、CRLF、多行 data、EOF、重複 flush。
-- [兩端串流操作](../../__tests__/services/ai-stream.test.ts)：UTF-8 byte chunks、累積內容、取消、錯誤、完成通知、缺設定及成功無內容。
+- 檢查 CRLF 與 UTF-8 跨區塊、多行 data、串流結束與重複 flush，並確認取消、錯誤與空回應的完成通知。
 - [前端狀態 owner](../../modules/cmdpallete/BUSINESS.md)：關閉與過期 callback、Markdown 顯示。
 
 ## 子索引與跨域連結
