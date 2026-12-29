@@ -8,8 +8,8 @@ const enMessages: Messages = {
       'A personal website and notes hub by BlackishGreen B.G., with articles synced and published from a Feishu knowledge base.',
     profileGreeting: 'Hi, I am BlackishGreen B.G. 👋',
     profileBio:
-      'I study Software Engineering at Central China Normal University. My work focuses on modern web development and AI engineering, with a strong interest in large-scale system design, maintainability, and engineering effectiveness.',
-    profileFacts: ['🇹🇼 Taoyuan, Taiwan ＆ 🇨🇳 Yuhang, Hangzhou'],
+      'I’m a master’s student at Fudan University’s CodeWisdom Lab, where I research AI agents and visual defect detection in user interfaces. I focus on modern web development and applied AI engineering, with expertise in complex systems architecture and engineering governance. At ByteDance, I helped develop enterprise software and improve its architecture. I now work on WisePen, an AI-native education platform, at Oriole Studio. My long-term goal is to combine software engineering and LLM-based agents to build intelligent software systems that remain reliable as they evolve.',
+    profileFacts: ['🇹🇼 Taoyuan, Taiwan ＆ 🇨🇳 Yangpu, Shanghai'],
     homeSkillsTitle: 'Tools I Use',
     homeServicesTitle: 'What I Am Focused On',
     homeServicesDescription:

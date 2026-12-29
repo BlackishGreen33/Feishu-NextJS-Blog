@@ -8,8 +8,8 @@ const zhTWMessages: Messages = {
       '墨綠B.G. 的個人網站與筆記，文章會從飛書知識庫同步整理後發佈。',
     profileGreeting: '你好！我是墨綠B.G.👋',
     profileBio:
-      '就讀於華中師範大學計算機學院軟件工程專業。專注於現代 Web 開發與 AI 工程化落地，擅長複雜系統架構設計與工程治理，曾於字節跳動參與企業級系統開發與架構優化。未來持續深耕軟體工程與大模型 Agent 領域，致力於打造可靠、可演進的智慧軟體系統。',
-    profileFacts: ['🇹🇼 台灣桃園 ＆ 🇨🇳 杭州餘杭'],
+      '現為復旦大學 CodeWisdom 實驗室碩士研究生，研究方向涵蓋 AI Agent 與 UI 視覺缺陷偵測。專注於現代 Web 開發與 AI 工程化落地，擅長複雜系統架構設計與工程治理。曾於字節跳動參與企業級系統開發與架構優化，現於 Oriole 工作室開發 AI Native 教育平台 WisePen。未來將持續深耕軟體工程與大模型 Agent 領域，致力於打造可靠、可演進的智慧軟體系統。',
+    profileFacts: ['🇹🇼 台灣桃園 ＆ 🇨🇳 上海楊浦'],
     homeSkillsTitle: '我使用過的工具',
     homeServicesTitle: '我最近在做的事',
     homeServicesDescription:

@@ -8,8 +8,8 @@ const zhCNMessages: Messages = {
       '墨绿B.G. 的个人网站与笔记，文章会从飞书知识库同步整理后发布。',
     profileGreeting: '你好！我是墨绿B.G.👋',
     profileBio:
-      '就读于华中师范大学计算机学院软件工程专业。专注于现代 Web 开发与 AI 工程化落地，擅长复杂系统架构设计与工程治理，曾于字节跳动参与企业级系统开发与架构优化。未来会持续深耕软件工程与大模型 Agent 领域，致力于打造可靠、可演进的智能软件系统。',
-    profileFacts: ['🇨🇳 台湾桃园 ＆ 🇨🇳 杭州余杭'],
+      '现为复旦大学 CodeWisdom 实验室硕士研究生，研究方向涵盖 AI Agent 与 UI 视觉缺陷检测。专注于现代 Web 开发与 AI 工程化落地，擅长复杂系统架构设计与工程治理。曾于字节跳动参与企业级系统开发与架构优化，现于 Oriole 工作室开发 AI Native 教育平台 WisePen。未来将持续深耕软件工程与大模型 Agent 领域，致力于打造可靠、可演进的智能软件系统。',
+    profileFacts: ['🇨🇳 台湾桃园 ＆ 🇨🇳 上海杨浦'],
     homeSkillsTitle: '我使用过的工具',
     homeServicesTitle: '我最近在做的事',
     homeServicesDescription:
