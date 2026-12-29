@@ -1,8 +1,8 @@
 import { GetServerSideProps, NextPage } from 'next';
-import { NextSeo } from 'next-seo';
 
 import BackButton from '@/common/components/elements/BackButton';
 import Container from '@/common/components/elements/Container';
+import { NextSeo } from '@/common/components/elements/NextSeo';
 import PageHeading from '@/common/components/elements/PageHeading';
 import { getCanonicalUrl } from '@/common/config/seo';
 import { useSiteConfig } from '@/common/config/site';

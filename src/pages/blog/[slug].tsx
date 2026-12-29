@@ -1,8 +1,8 @@
 import { GetStaticPaths, GetStaticProps, NextPage } from 'next';
-import { NextSeo } from 'next-seo';
 
 import BackButton from '@/common/components/elements/BackButton';
 import Container from '@/common/components/elements/Container';
+import { NextSeo } from '@/common/components/elements/NextSeo';
 import { getCanonicalUrl, getLocalePath } from '@/common/config/seo';
 import {
   SITE_DEFAULT_BLOG_COVER,

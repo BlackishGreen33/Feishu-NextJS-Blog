@@ -1,9 +1,9 @@
 import { GetStaticPaths, GetStaticProps, NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { NextSeo } from 'next-seo';
 
 import BackButton from '@/common/components/elements/BackButton';
 import Container from '@/common/components/elements/Container';
+import { NextSeo } from '@/common/components/elements/NextSeo';
 import { useSiteConfig } from '@/common/config/site';
 import { LEARN_CONTENTS } from '@/common/constant/learn';
 import { parseUrl } from '@/common/helpers';

@@ -1,6 +1,7 @@
 import type { AppProps } from 'next/app';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { DefaultSeo } from 'next-seo';
+import { generateDefaultSeo } from 'next-seo/pages';
 import { ThemeProvider } from 'next-themes';
 
 import 'aos/dist/aos.css';
@@ -19,7 +20,7 @@ const App = ({ Component, pageProps }: AppProps) => {
 
   return (
     <>
-      <DefaultSeo {...defaultSeo} />
+      <Head>{generateDefaultSeo(defaultSeo)}</Head>
       <ThemeProvider attribute='class' defaultTheme='dark'>
         <CommandPaletteProvider>
           <Layout>

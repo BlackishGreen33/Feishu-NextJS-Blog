@@ -1,10 +1,10 @@
 import { GetStaticPaths, GetStaticProps, NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { NextSeo } from 'next-seo';
 
 import BackButton from '@/common/components/elements/BackButton';
 import Container from '@/common/components/elements/Container';
 import Loading from '@/common/components/elements/Loading';
+import { NextSeo } from '@/common/components/elements/NextSeo';
 import PageHeading from '@/common/components/elements/PageHeading';
 import { getCanonicalUrl } from '@/common/config/seo';
 import { useSiteConfig } from '@/common/config/site';
