@@ -24,12 +24,19 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - run: pnpm install --frozen-lockfile
+      - run: pnpm check:go
+      - name: Check Go formatting
+        run: test -z "$(gofmt -l cmd data internal src/app/api)"
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
@@ -53,11 +60,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:smoke
 
@@ -70,22 +81,30 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - run: pnpm install --frozen-lockfile
       - name: Audit production dependency changes
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- package.json pnpm-lock.yaml patches/ > "$RUNNER_TEMP/dependency-changes"
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- package.json pnpm-lock.yaml pnpm-workspace.yaml patches/ > "$RUNNER_TEMP/dependency-changes"
           if [ -s "$RUNNER_TEMP/dependency-changes" ]; then
             pnpm audit:production
           else
-            echo 'No dependency changes; the weekly workflow covers the current production tree.'
+            echo 'No JS dependency changes; the weekly workflow covers the current production tree.'
+          fi
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- go.mod go.sum > "$RUNNER_TEMP/go-changes"
+          if [ -s "$RUNNER_TEMP/go-changes" ]; then
+            pnpm audit:go
           fi
 
   pr-gate:

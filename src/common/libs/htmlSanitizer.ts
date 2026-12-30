@@ -129,27 +129,3 @@ export const feishuHtmlSanitizeSchema: RehypeSanitizeSchema = {
     src: ['http', 'https'],
   },
 };
-
-export const commentHtmlSanitizeSchema: RehypeSanitizeSchema = {
-  tagNames: [
-    'a',
-    'blockquote',
-    'br',
-    'code',
-    'del',
-    'em',
-    'li',
-    'ol',
-    'p',
-    'pre',
-    'strong',
-    'ul',
-  ],
-  attributes: {
-    a: ['href'],
-  },
-  strip: ['iframe', 'script', 'style'],
-  protocols: {
-    href: ['http', 'https', 'mailto'],
-  },
-};

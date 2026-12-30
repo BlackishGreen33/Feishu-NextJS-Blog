@@ -10,7 +10,6 @@ export const SITE_GITHUB_URL = 'https://github.com/BlackishGreen33';
 export const SITE_CONTACT_EMAIL = 's5460703@gmail.com';
 export const SITE_DEFAULT_BLOG_COVER = '/images/blog-cover-personal.svg';
 export const SITE_WAKATIME_URL = '';
-export const SITE_DEVTO_USERNAME = '';
 export const SITE_RESUME_URL = '/documents/blackishgreen-bg-resume.pdf';
 export const SITE_RESUME_EMBED_URL = '/documents/blackishgreen-bg-resume.pdf';
 export const SITE_BOOK_CALL_URL =

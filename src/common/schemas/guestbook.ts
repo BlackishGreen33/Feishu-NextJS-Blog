@@ -38,26 +38,3 @@ export const guestbookMutationSchema = z.looseObject({
   message: guestbookMessageSchema.nullable(),
   viewer: guestbookViewerSchema,
 });
-export const guestbookCursorSchema = z.object({
-  created_at: z.string().min(1),
-  id: z.string().min(1),
-});
-export const legacyGuestbookRecordSchema = z.record(z.string(), z.unknown());
-export const guestbookCreateBodySchema = z.looseObject({
-  message: z.unknown().optional(),
-});
-export const guestbookModerationBodySchema = z.looseObject({
-  status: z.unknown().optional(),
-});
-export const guestbookMessageInputSchema = z
-  .string({ error: 'INVALID_MESSAGE' })
-  .trim()
-  .min(1, { error: 'INVALID_MESSAGE' })
-  // The existing limit counts UTF-16 code units, including two per astral emoji.
-  .refine((value) => value.length <= 500, { error: 'MESSAGE_TOO_LONG' });
-export const guestbookMessageIdSchema = z
-  .string()
-  .min(1)
-  .refine(
-    (id) => !['.', '#', '$', '[', ']', '/'].some((part) => id.includes(part)),
-  );

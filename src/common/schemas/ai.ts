@@ -1,52 +1,5 @@
 import { z } from 'zod';
 
-export const aiPromptSchema = z.looseObject({
-  prompt: z.string().refine((value) => Boolean(value.trim())),
-  locale: z
-    .unknown()
-    .optional()
-    .transform((value) => (typeof value === 'string' ? value : undefined)),
-  currentPath: z
-    .unknown()
-    .optional()
-    .transform((value) => (typeof value === 'string' ? value : undefined)),
-  stream: z.unknown().optional(),
-});
-export const miniMaxConfigSchema = z.object({
-  apiKey: z.string().min(1),
-  baseUrl: z.url(),
-  model: z.string(),
-  systemPrompt: z.string(),
-});
-export type MiniMaxConfig = z.infer<typeof miniMaxConfigSchema>;
-export const aiChatMessageSchema = z.object({
-  role: z.enum(['system', 'user', 'assistant']),
-  content: z.string(),
-});
-export type MiniMaxChatMessage = z.infer<typeof aiChatMessageSchema>;
-const miniMaxContentSchema = z.union([
-  z.string(),
-  z.array(
-    z
-      .looseObject({ type: z.string().optional(), text: z.string().optional() })
-      .nullable(),
-  ),
-]);
-export type MiniMaxMessageContent = z.infer<typeof miniMaxContentSchema>;
-export const miniMaxResponseSchema = z.looseObject({
-  choices: z
-    .array(
-      z.looseObject({
-        delta: z
-          .looseObject({ content: miniMaxContentSchema.optional() })
-          .optional(),
-        message: z
-          .looseObject({ content: miniMaxContentSchema.optional() })
-          .optional(),
-      }),
-    )
-    .optional(),
-});
 export const aiBrowserEventSchema = z.union([
   z.looseObject({ type: z.literal('chunk'), value: z.string() }),
   z.looseObject({ type: z.literal('done') }),

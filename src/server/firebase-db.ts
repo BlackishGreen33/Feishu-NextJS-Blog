@@ -4,7 +4,6 @@ import { ProjectItemProps } from '@/common/types/projects';
 import { getFirebaseAdminDatabase } from '@/server/firebase-admin';
 
 const PROJECTS_PATH = 'projects';
-const CONTENT_META_PATH = 'contentmeta';
 
 const getFirebaseDatabaseUrl = () =>
   getPublicEnv().firebase.databaseUrl.replace(/\/$/, '') || '';
@@ -13,8 +12,6 @@ const hasFirebaseDatabaseUrl = () => Boolean(getFirebaseDatabaseUrl());
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
-
-const toFirebaseKey = (value: string) => encodeURIComponent(value);
 
 const buildFirebaseUrl = (pathname: string) => {
   const databaseUrl = getFirebaseDatabaseUrl();
@@ -26,13 +23,11 @@ const buildFirebaseUrl = (pathname: string) => {
   return `${databaseUrl}/${pathname}.json`;
 };
 
-const fetchFirebaseJson = async (pathname: string, init: RequestInit = {}) => {
+const fetchFirebaseJson = async (pathname: string) => {
   const response = await fetch(buildFirebaseUrl(pathname), {
-    ...init,
     cache: 'no-store',
     headers: {
       'Content-Type': 'application/json',
-      ...(init.headers || {}),
     },
   });
 
@@ -124,48 +119,4 @@ export const getProjectsFromFirebase = async () => {
 export const getProjectBySlugFromFirebase = async (slug: string) => {
   const projects = await getProjectsFromFirebase();
   return projects.find((project) => project.slug === slug) || null;
-};
-
-const extractViews = (value: unknown) => {
-  if (typeof value === 'number') {
-    return value;
-  }
-
-  if (isRecord(value) && typeof value.views === 'number') {
-    return value.views;
-  }
-
-  return 0;
-};
-
-export const getViewsFromFirebase = async (slug: string) => {
-  if (!hasFirebaseDatabaseUrl()) {
-    return 0;
-  }
-
-  const payload = await fetchFirebaseJson(
-    `${CONTENT_META_PATH}/${toFirebaseKey(slug)}`,
-  );
-
-  return extractViews(payload);
-};
-
-export const incrementViewsInFirebase = async (slug: string) => {
-  if (!hasFirebaseDatabaseUrl()) {
-    return 0;
-  }
-
-  const pathname = `${CONTENT_META_PATH}/${toFirebaseKey(slug)}`;
-  const current = await fetchFirebaseJson(pathname);
-  const nextViews = extractViews(current) + 1;
-  const nextValue = isRecord(current)
-    ? { ...current, slug, views: nextViews }
-    : { slug, views: nextViews };
-
-  await fetchFirebaseJson(pathname, {
-    method: 'PUT',
-    body: JSON.stringify(nextValue),
-  });
-
-  return nextViews;
 };

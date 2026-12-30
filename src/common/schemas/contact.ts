@@ -7,8 +7,3 @@ export const contactFormSchema = z.object({
   message: z.string().min(1),
 });
 export type ContactFormData = z.infer<typeof contactFormSchema>;
-export const contactRequestSchema = z.object({ formData: contactFormSchema });
-export const contactProviderSchema = z.looseObject({
-  message: z.string().optional(),
-});
-export const contactConfigSchema = z.object({ apiKey: z.string().min(1) });

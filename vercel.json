@@ -1,16 +1,13 @@
 {
   "functions": {
-    "src/pages/api/chat.ts": {
-      "memory": 1024,
-      "maxDuration": 10
+    "src/app/api/chat/route.go": {
+      "memory": 1024
     },
-    "src/pages/api/cron/feishu-sync.ts": {
-      "memory": 1024,
-      "maxDuration": 60
+    "src/app/api/cron/feishu-sync/route.go": {
+      "memory": 1024
     },
-    "src/pages/api/queues/feishu-sync.ts": {
+    "src/app/api/queues/feishu-sync/route.go": {
       "memory": 1024,
-      "maxDuration": 60,
       "experimentalTriggers": [
         {
           "type": "queue/v2beta",
@@ -19,5 +16,7 @@
         }
       ]
     }
-  }
+  },
+  "installCommand": "corepack pnpm install --frozen-lockfile",
+  "buildCommand": "corepack pnpm build"
 }

@@ -2,12 +2,13 @@
 
 ## 現行規則與例外
 
-- [Context](context.ts)依 locale、目前頁面與相關公開文章建立站內資訊；當前文章摘要上限 1200 字元，相關文章最多三篇，沒有直接匹配則取最新三篇。[搜尋排序與草稿可見性](../blog/BUSINESS.md)不在此複製。
-- [Provider](provider.ts)只在伺服器呼叫 MiniMax。功能設定在使用時驗證，缺 API key 維持原訊息；成功但沒有可顯示內容回 502，保留 HTTP／業務錯誤及取消 499 契約。
+- [Go context](../../../internal/ai/context.go)依 locale、目前頁面與相關公開文章建立站內資訊；當前文章摘要上限 1200 字元，相關文章最多三篇，沒有直接匹配則取最新三篇。[搜尋排序與草稿可見性](../blog/BUSINESS.md)不在此複製。
+- [Go provider](../../../internal/ai/provider.go)只在伺服器呼叫 MiniMax。功能設定在使用時驗證，缺 API key 維持原訊息；成功但沒有可顯示內容回 502，保留 HTTP／業務錯誤及取消 499 契約。
 - 沿用 model、temperature=0.7、max_completion_tokens=1024、n=1、reasoning_split=true；訊息包含既有 system prompt、context 及 trim 後的使用者 prompt。文字／text 陣列、think 標記及累積／增量內容依原規則處理。
 - [Browser request](../../services/ai.ts)只呼叫站內 API，不載入 provider 設定。chunk／done／error 與 HTTP 回應先驗證；錯誤事件後不通知完成，使用者取消維持安靜，正常 EOF 只通知一次完成。
-- [SSE adaptor](../../common/libs/sse.ts)使用 eventsource-parser 4 處理協定；保留既有 feed／flush，EOF 補空行以發出未終止事件，不直接把 reset 的 consume 當成 dispatch。
-- Provider 與 browser 兩端都處理 decoder 尾端資料，結束／取消／失敗時取消並釋放 reader。API prompt 驗證失敗維持 Prompt is required；stream 僅布林 true 啟用。
+- [Go 聊天路由](../../app/api/chat/route.go)以 go-sse 解析 MiniMax 事件，將 chunk、done 或 error 推送給前端，最後送出 `[DONE]`。[瀏覽器 SSE adapter](../../common/libs/sse.ts) 使用 eventsource-parser 4。兩端都在 EOF 補空行以發出未終止事件。
+- [產生站內資訊](../../../scripts/prepare-go.ts)從 i18n 匯出公開頁名、描述和語言標籤，Go 建置時內嵌。文章仍在請求時依可見性查詢。
+- 取消請求時，Go 透過 request context 中止上游，瀏覽器釋放 reader。API prompt 驗證失敗維持 Prompt is required；stream 僅布林 true 啟用。
 
 ## 歷史判斷及理由
 

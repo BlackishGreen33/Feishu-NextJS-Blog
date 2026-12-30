@@ -5,7 +5,7 @@
 - [Chat](components/Chat.tsx)依登入身分重新載入，頁面每次 20 則、widget 每次 10 則。前端合併以 id 去重並沿用時間／id 排序，不取代[伺服器權限與分頁規則](../../server/guestbook/BUSINESS.md)。
 - [輸入元件](components/ChatInput.tsx)等待送出結果，失敗保留文字供重試，成功才清空；送出期間禁止重複送出，結束後回復 focus。
 - [Firebase auth hook](hooks/useFirebaseGuestbookAuth.ts)訂閱既有外部初始化；缺設定時 hydration 後結束 loading。Chat 的讀取 loading 與 auth 初始化保留有理由、僅限必要位置的 set-state-in-effect 例外。
-- Google／GitHub 登入、登出與已有錯誤提示保持原流程。API 成功回應經 schema 驗證後才進入顯示狀態。
+- Google／GitHub 登入、登出與已有錯誤提示保持原流程。[瀏覽器服務](../../services/guestbook.ts)向 [Go API](../../app/api/guestbook/messages/route.go) 傳送 Firebase ID token。成功回應經 schema 驗證後才進入顯示狀態。
 
 ## 歷史判斷及驗證
 

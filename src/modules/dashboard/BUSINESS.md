@@ -6,7 +6,7 @@
 - GitHub 日曆消費 colors／months／weeks／totalContributions；hover 顯示當日計數，週、最佳日與日均由日曆計算。動畫延遲依日序固定，避免 render 隨機值破壞 hydration。
 - WakaTime 僅以伺服器端 WAKATIME_ACCESS_TOKEN 的 OAuth access token（僅 read_stats 權限）透過 Bearer header 讀取週統計與累計時間，不回退使用 WAKATIME_API_KEY。缺 token 時回傳 configured=false 的空狀態；來源失敗（含 401／403）或異型回應回傳 configured=true 的空狀態。語言只取前三名；categories 與 editors 保留，讀取缺省欄位不強制填造數據。
 - last_update 使用 Asia/Jakarta 解讀及顯示距今時間，瀏覽器 effect 才計算，避免 SSR 時鐘差異。API 回應可被 JSON 序列化，保留 60 秒 shared cache／30 秒 stale-while-revalidate。
-- 來源實作：[GitHub](../../services/github.ts)、[WakaTime](../../services/wakatime.ts)；共同輸入契約：[schemas](../../common/schemas/dashboard.ts)。
+- [GitHub API](../../../internal/services/github.go) 與[靜態頁預載](../../services/github.ts)共用[帳號設定](../../../internal/services/github.json)。[WakaTime API](../../../internal/services/wakatime.go) 與 GitHub API 的回應由[前端 schema](../../common/schemas/dashboard.ts) 驗證。
 
 ## 歷史判斷與理由
 

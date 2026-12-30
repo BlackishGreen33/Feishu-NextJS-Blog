@@ -1,45 +1,47 @@
 {
-  "name": "aulianza.id",
+  "name": "feishu-nextjs-blog",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.32.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
-    "predev": "tsx scripts/feishu-sync.ts --optional",
+    "predev": "tsx scripts/prepare-go.ts && tsx scripts/feishu-sync.ts --optional",
     "dev": "next dev",
+    "prebuild": "tsx scripts/prepare-go.ts",
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix . && corepack pnpm format",
     "check:business": "node scripts/check-business.mjs",
+    "check:go": "tsx scripts/prepare-go.ts && go mod verify && go vet ./... && go build ./...",
+    "check:workflows": "actionlint .github/workflows/*.yml",
     "typecheck": "tsc --noEmit --incremental false",
     "format": "prettier --write .",
     "format:check": "prettier -c .",
     "test:watch": "rstest watch",
     "test": "rstest run",
+    "test:smoke": "tsx scripts/smoke-build.ts",
     "commitmsg:check": "node scripts/validate-commit-msg.js",
+    "prefeishu:sync": "tsx scripts/prepare-go.ts",
     "feishu:sync": "tsx scripts/feishu-sync.ts",
     "prepare": "husky",
-    "check:workflows": "actionlint .github/workflows/*.yml",
-    "audit:production": "tsx scripts/audit-production.ts",
-    "test:smoke": "tsx scripts/smoke-build.ts"
+    "audit:go": "tsx scripts/prepare-go.ts && go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...",
+    "audit:production": "tsx scripts/audit-production.ts"
   },
   "dependencies": {
     "@giscus/react": "^3.1.0",
     "@headlessui/react": "^2.2.10",
     "@monaco-editor/react": "^4.7.0",
     "@vercel/blob": "^3.0.1",
-    "@vercel/queue": "^0.12.1",
     "aos": "^2.3.4",
     "axios": "^1.23.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "eventsource-parser": "^4.1.4",
-    "feishu-docx": "^0.7.0",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0",
     "framer-motion": "^15.0.3",
@@ -58,10 +60,8 @@
     "react-spinners": "^0.20.0",
     "react-syntax-highlighter": "^16.1.2",
     "react-use-draggable-scroll": "^0.4.7",
-    "rehype-parse": "^9.0.1",
     "rehype-raw": "^7.0.0",
     "rehype-sanitize": "^6.0.0",
-    "rehype-stringify": "^10.0.1",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "remark-mdx": "^3.1.1",
@@ -72,7 +72,6 @@
     "typewriter-effect": "^3.3.0",
     "unified": "^11.0.5",
     "usehooks-ts": "^3.1.1",
-    "uuid": "^14.0.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
@@ -96,7 +95,7 @@
     "next-sitemap": "^4.2.3",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
-    "postcss": "8.5.35",
+    "postcss": "catalog:",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.5",
@@ -107,14 +106,5 @@
     "**/*.{js,jsx,ts,tsx,html,css,json}": [
       "corepack pnpm prettier --write"
     ]
-  },
-  "pnpm": {
-    "overrides": {
-      "@vercel/queue>minimatch": "11.0.31",
-      "eslint-plugin-simple-import-sort>eslint": "-",
-      "jsdom@22>parse5": "8.1.1",
-      "monaco-editor>dompurify": "3.5.2",
-      "next>postcss": "$postcss"
-    }
   }
 }

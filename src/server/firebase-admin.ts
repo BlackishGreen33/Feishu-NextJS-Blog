@@ -1,5 +1,4 @@
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
 
 import { getServerEnv } from './env';
@@ -43,11 +42,6 @@ const getFirebaseAdminApp = () => {
     },
     FIREBASE_ADMIN_APP_NAME,
   );
-};
-
-export const getFirebaseAdminAuth = () => {
-  const app = getFirebaseAdminApp();
-  return app ? getAuth(app) : null;
 };
 
 export const getFirebaseAdminDatabase = () => {

@@ -47,11 +47,3 @@ export const loadMdxFiles = (slug: string): MdxFileContentProps[] => {
 
   return contents;
 };
-
-export const getMdxFileCount = (slug: string) => {
-  const dirPath = getLearnDirectory(slug);
-  if (!fs.existsSync(dirPath)) return 0;
-  const files = fs.readdirSync(dirPath);
-  const mdxFiles = files.filter((file) => file.endsWith('.mdx'));
-  return mdxFiles.length;
-};

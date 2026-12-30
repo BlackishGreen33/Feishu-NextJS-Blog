@@ -1,27 +1,5 @@
 import { z } from 'zod';
 
-const queryValue = z.union([z.string(), z.array(z.string())]).optional();
-export const articleQuerySchema = z.looseObject({
-  page: queryValue,
-  per_page: queryValue,
-  search: queryValue,
-  tag: queryValue,
-  featured: queryValue,
-  featured_limit: queryValue,
-});
-
-export const articleFrontmatterSchema = z.object({
-  slug: z.string().optional(),
-  title: z.string().optional(),
-  date: z.string().optional(),
-  tags: z.union([z.array(z.string()), z.string()]).optional(),
-  summary: z.string().optional(),
-  cover: z.string().optional(),
-  featured: z.boolean().optional(),
-  draft: z.boolean().optional(),
-  hide: z.boolean().optional(),
-});
-
 // Persisted artifacts may contain fields from older or newer sync versions.
 // Validate consumed fields without stripping extra data or tightening dates/URLs.
 export const articleTagSchema = z.looseObject({

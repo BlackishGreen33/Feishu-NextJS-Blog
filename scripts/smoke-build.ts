@@ -7,14 +7,8 @@ import { createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 
-import {
-  articleListResponseSchema,
-  articleSchema,
-} from '../src/common/schemas/blog';
-import {
-  buildArticleSearchEntry,
-  toArticleSummary,
-} from '../src/server/blog/search';
+import { checkGoApis } from './smoke-api';
+import { articleSchema } from '../src/common/schemas/blog';
 
 const children = new Set<ChildProcess>();
 let cancelled = false;
@@ -52,7 +46,7 @@ const main = async () => {
     NODE_ENV: 'production',
     ...Object.fromEntries(
       Object.entries(process.env).filter(([key]) =>
-        /^(PATH|HOME|TMPDIR|TEMP|TMP|LANG|LC_.*|PNPM_HOME|FNM_.*|COREPACK_HOME|NODE_EXTRA_CA_CERTS|SSL_CERT_FILE|https?_proxy|HTTPS?_PROXY|ALL_PROXY|NO_PROXY|no_proxy|SystemRoot|ComSpec|PATHEXT)$/.test(
+        /^(PATH|HOME|GOROOT|GOPATH|GOCACHE|GOMODCACHE|TMPDIR|TEMP|TMP|LANG|LC_.*|PNPM_HOME|FNM_.*|COREPACK_HOME|NODE_EXTRA_CA_CERTS|SSL_CERT_FILE|https?_proxy|HTTPS?_PROXY|ALL_PROXY|NO_PROXY|no_proxy|SystemRoot|ComSpec|PATHEXT)$/.test(
           key,
         ),
       ),
@@ -69,6 +63,11 @@ const main = async () => {
     // Copy only build inputs. Existing local cache, env files and output never enter the fixture.
     for (const name of [
       'src',
+      'cmd',
+      'internal',
+      'go.mod',
+      'go.sum',
+      'pnpm-workspace.yaml',
       'scripts',
       'data',
       'public',
@@ -133,6 +132,9 @@ const main = async () => {
       sourceNodeToken: `draft-${id}`,
       draft: true,
     };
+    const summaries = [article, draft].map(
+      ({ content: _content, contentFormat: _format, ...summary }) => summary,
+    );
     const cache = path.join(workspace, '.cache/feishu-blog');
     await fs.mkdir(path.join(cache, 'articles'), { recursive: true });
     await Promise.all([
@@ -141,7 +143,7 @@ const main = async () => {
         JSON.stringify({
           generatedAt: timestamp,
           source: 'fixture',
-          articles: [article, draft].map(toArticleSummary),
+          articles: summaries,
           redirects: {
             [alias]: { sourceNodeToken: id, targetSlug: slug },
             [`invalid-${alias}`]: {
@@ -156,7 +158,12 @@ const main = async () => {
         JSON.stringify({
           generatedAt: timestamp,
           source: 'fixture',
-          articles: [article, draft].map(buildArticleSearchEntry),
+          articles: summaries.map((summary) => ({
+            ...summary,
+            tagNames: [],
+            bodyText: 'Runtime reading ' + marker,
+            searchableText: marker,
+          })),
         }),
       ),
       ...[article, draft].map((value) =>
@@ -168,7 +175,7 @@ const main = async () => {
     ]);
 
     // Standalone CI installs may not warm Corepack's cache; reuse the active pnpm CLI.
-    const build = spawn(process.execPath, [packageManager, 'run', 'build'], {
+    const build = spawn(packageManager, ['run', 'build'], {
       cwd: workspace,
       env,
       stdio: 'inherit',
@@ -259,22 +266,7 @@ const main = async () => {
         `Permanent Unicode alias redirect passed: ${prefix || 'zh-TW'}\n`,
       );
     }
-    const response = await fetch(`${origin}/api/blog?search=${marker}`, {
-      signal: AbortSignal.timeout(10_000),
-    });
-    assert.equal(response.status, 200);
-    const payload = articleListResponseSchema.parse(
-      (await response.json()) as unknown,
-    );
-    assert(payload.status);
-    assert.deepEqual(
-      payload.data.posts.map((item) => item.slug),
-      [slug],
-    );
-    assert(
-      payload.data.posts[0]?.matchedExcerpt?.includes(marker),
-      'Search must match body content',
-    );
+    await checkGoApis(origin, slug, marker);
     for (const hidden of [draft.slug, `invalid-${alias}`]) {
       const response = await fetch(`${origin}/blog/${hidden}`, {
         redirect: 'manual',
@@ -283,7 +275,7 @@ const main = async () => {
       assert.equal(response.status, 404);
     }
     process.stdout.write(
-      'Production HTTP smoke passed: reading, body search, permanent locale aliases, draft and identity boundaries.\n',
+      'Production HTTP smoke passed: Go APIs, reading, search, locale aliases, draft and identity boundaries.\n',
     );
   } finally {
     for (const child of children) stop(child);

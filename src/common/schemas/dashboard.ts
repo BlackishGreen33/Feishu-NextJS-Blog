@@ -49,28 +49,10 @@ const bestDaySchema = z.looseObject({
 });
 const text = z.string().nullish();
 const activities = z.array(activitySchema).nullish();
-export const wakaStatsResponseSchema = z.looseObject({
-  data: z
-    .looseObject({
-      start: text,
-      end: text,
-      modified_at: text,
-      categories: activities,
-      best_day: bestDaySchema.nullish(),
-      human_readable_daily_average_including_other_language: text,
-      human_readable_total_including_other_language: text,
-      languages: activities,
-      editors: activities,
-    })
-    .nullish(),
-});
 export const wakaAllTimeSchema = z.looseObject({
   configured: z.boolean(),
   text,
   total_seconds: z.number().nullish(),
-});
-export const wakaAllTimeResponseSchema = z.looseObject({
-  data: wakaAllTimeSchema.omit({ configured: true }).nullish(),
 });
 export const readStatsSchema = z.looseObject({
   configured: z.boolean(),

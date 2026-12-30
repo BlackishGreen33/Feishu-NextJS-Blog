@@ -157,11 +157,7 @@
       }
     },
     {
-      "files": [
-        "src/server/**/*.ts",
-        "src/pages/api/**/*.ts",
-        "scripts/**/*.{js,mjs,ts}"
-      ],
+      "files": ["src/server/**/*.ts", "scripts/**/*.{js,mjs,ts}"],
       "rules": {
         "no-console": [
           "error",

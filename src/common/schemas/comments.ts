@@ -16,7 +16,3 @@ export const commentResponseSchema = z.union([
   }),
   z.looseObject({ status: z.literal(false), error: z.unknown().optional() }),
 ]);
-// Preserve Pages Router's existing String coercion for a scalar, array or absent id.
-export const commentQuerySchema = z.object({
-  post_id: z.unknown().transform(String),
-});

@@ -12,11 +12,11 @@
 
 ### 現行規則與例外
 
-- client id／secret／refresh token 必須全部存在才啟用；缺任一值時回傳空 devices／tracks 與未播放狀態，不聯絡來源，也不阻止其他頁面運作。
-- token、devices、目前曲目與熱門曲目只驗證實際消費欄位；目前曲目挑 640px 圖片，熱門曲目挑 64px 圖片，沒有對應尺寸可缺省。
-- 來源裝置 id 不參與 UI 身分映射，允許官方契約的 null；圖片 width 亦可為 null，此時不會被選作 64／640px 圖片。[裝置契約](https://developer.spotify.com/documentation/web-api/reference/get-a-users-available-devices)、[圖片契約](https://developer.spotify.com/documentation/web-api/reference/get-the-users-currently-playing-track)。
+- client id／secret／refresh token 必須全部存在才啟用；缺任一值時回傳空 devices 與未播放狀態，不聯絡來源，也不阻止其他頁面運作。
+- token、devices 與目前曲目只驗證實際消費欄位。曲目挑 640px 圖片，沒有對應尺寸可缺省。
+- 來源裝置 id 不參與 UI 身分映射，允許官方契約的 null；圖片 width 亦可為 null，此時不會被選作 640px 圖片。[裝置契約](https://developer.spotify.com/documentation/web-api/reference/get-a-users-available-devices)、[圖片契約](https://developer.spotify.com/documentation/web-api/reference/get-the-users-currently-playing-track)。
 - 204 或既有 `status > 400` 分支保持空資料；transport 例外仍向上傳遞，不改為假成功。播放欄只在 songUrl 非空時出現；未知裝置保留 Unknown Device／device-unknown。
-- [來源服務](../../../services/spotify.ts)與 [schema](../../schemas/spotify.ts)共同約束 API；NowPlayingDock 沿用 SWR，瀏覽器不接觸私密憑證。
+- [Go 來源服務](../../../../internal/services/spotify.go)與 [schema](../../schemas/spotify.ts)共同約束 API；NowPlayingDock 沿用 SWR，瀏覽器不接觸私密憑證。
 
 ### 歷史判斷與理由
 

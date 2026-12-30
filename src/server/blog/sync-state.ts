@@ -23,7 +23,3 @@ export const blogSyncStateSchema = z.looseObject({
   documents: z.record(z.string(), blogSyncDocumentStateSchema),
   assets: z.record(z.string(), blogSyncAssetStateSchema),
 });
-
-export type BlogSyncAssetState = z.infer<typeof blogSyncAssetStateSchema>;
-export type BlogSyncDocumentState = z.infer<typeof blogSyncDocumentStateSchema>;
-export type BlogSyncState = z.infer<typeof blogSyncStateSchema>;

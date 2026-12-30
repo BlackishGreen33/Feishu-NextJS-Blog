@@ -1,0 +1,19 @@
+catalog:
+  postcss: 8.5.35
+
+overrides:
+  eslint-plugin-simple-import-sort>eslint: '-'
+  monaco-editor>dompurify: 3.5.2
+  next>postcss: 'catalog:'
+
+# Versions already pinned in the pnpm 10 lockfile when migrating to pnpm 12.
+minimumReleaseAgeExclude:
+  - '@rstest/core@1.0.1'
+  - https-proxy-agent@5.0.2
+  - https-proxy-agent@7.0.7
+  - tsx@4.23.18
+
+allowBuilds:
+  '@firebase/util': false
+  esbuild: true
+  protobufjs: false
