@@ -1,7 +1,5 @@
 # dependencies
 /node_modules
-/.pnp
-.pnp.js
 
 # testing
 /coverage
@@ -20,15 +18,16 @@ output/
 .cache/feishu-blog/
 public/local-feishu-assets/
 
-# debug
+# local tools
+/.impeccable/
+/.scratch/
+/.playwright-cli/
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.playwright-cli/
+pnpm-debug.log*
 
 # local env files
-.env
-.env*.local
+.env*
+!.env.example
 
 # vercel
 .vercel
@@ -40,3 +39,8 @@ next-env.d.ts
 # generated sitemap output
 public/robots.txt
 public/sitemap*.xml
+
+# Go build inputs generated from site content and shared schemas
+/internal/ai/site.json
+/internal/blog/schemas.json
+/internal/learn/lessons.json

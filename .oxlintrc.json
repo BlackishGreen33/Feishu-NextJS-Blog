@@ -8,6 +8,7 @@
   "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import"],
   "jsPlugins": ["eslint-plugin-simple-import-sort"],
   "ignorePatterns": [
+    ".impeccable/**",
     ".scratch/**",
     "output/**",
     ".next/**",

@@ -18,6 +18,7 @@ for await (const file of glob('**/BUSINESS.md', {
     'node_modules/**',
     '.git/**',
     '.next/**',
+    '.impeccable/**',
     '.scratch/**',
     '.cache/**',
     'output/**',
