@@ -1,18 +1,10 @@
 # 作品展示
 
-## 現行規則與例外
+[作品來源與公開條件](../../../internal/firebase/BUSINESS.md) 決定哪些作品入選、排序和欄位格式。頁面由 Pages Router 直接讀取 Firebase，`/api/projects` 另有 Go 入口。
 
-- 作品從 Firebase `projects` 讀取。優先使用 Admin 認證；未配置 Admin 時保留公開 REST 讀取。未配置 database URL 回傳空清單，讀取失敗交由頁面既有空狀態處理。
-- 必須有非空 title／slug；舊資料缺 is_show 視為公開、缺 is_featured 視為非精選，其他文字欄位與日期沿用空字串／epoch 預設。隱藏或無效作品不進入清單與 slug 查詢。
-- 精選優先，其次 updated_at 新至舊；公開 DTO 保留可序列化的 stacks JSON 字串。卡片與詳情只消費字串陣列，損壞或異型 stacks 顯示空列表，避免整頁崩潰。
-- 清單初始顯示六項，每次增加兩項；詳情有 content 才顯示 Markdown。[頁面](../../pages/projects/index.tsx)的 SSR 保留 [TypeScript 讀取](../../server/firebase-db.ts)。[作品 API](../../app/api/%5Bservice%5D/route.go) 使用 [Go 讀取](../../../internal/firebase/content.go)，沿用相同欄位與排序。
+| 入口                                                                 | 資料與顯示                                                                                                                                                                             | 找不到或讀取失敗                                            |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [作品列表的 getStaticProps](../../pages/projects/index.tsx)          | [getProjectsFromFirebase](../../server/firebase-db.ts) 取得公開清單，`revalidate: 60`。`ProjectsPage` 初始 6 項，[Projects](components/Projects.tsx) 觸發 `loadMore` 每次多顯示 2 項。 | 交付空陣列，顯示 `messages.projects.noData`，仍可重新生成。 |
+| [作品詳情的 getServerSideProps](../../pages/projects/%5Bslug%5D.tsx) | 每次請求以 [getProjectBySlugFromFirebase](../../server/firebase-db.ts) 從公開清單比對 Slug。[ProjectDetail](components/ProjectDetail.tsx) 有 `content` 才展示 Markdown。               | 隱藏、查無或讀取失敗均回 `notFound`。                       |
 
-## 歷史判斷與理由
-
-- `5d02ab1` 修正匿名 REST 被拒時仍可使用 Admin 讀取，並補齊 Next.js 可序列化 DTO；本輪保留該授權與舊資料契約。
-- 本輪將 UI 原本直接 JSON.parse 的 stacks 消費改為共享驗證，沒有更動資料庫或寫回舊資料。
-
-## 驗收重點
-
-- 檢查 Firebase 認證、可見性、排序、Slug、序列化與來源失敗時的行為。
-- [schema](../../common/schemas/projects.ts)是 DTO 與 stacks 消費契約來源。
+[ProjectCard](components/ProjectCard.tsx) 與 [ProjectDetail](components/ProjectDetail.tsx) 使用 [parseProjectStacks](../../common/schemas/projects.ts) 解析技術清單。無效 JSON 或非字串陣列顯示空列表，不改寫來源。

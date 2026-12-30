@@ -1,18 +1,14 @@
 # 學習內容與章節
 
-## 現行規則與例外
+[LEARN_CONTENTS](../../common/constant/learn.ts) 目前為空，倉庫未附課程 MDX。[LearnPage](../../pages/learn/index.tsx) 只列 `is_show` 為真的分類，無項目由 [LearnModule](index.tsx) 顯示空狀態。
 
-- 分類由 LEARN_CONTENTS 決定；本倉庫目前為空，也沒有 src/contents/learn，因此頁面呈現原有空狀態。靜態分類／內容路徑 fallback=false，找不到資料導向 `/404`。
-- 內容從 `src/contents/learn/<category>/*.mdx` 讀取，category 必須是單一目錄段，拒絕路徑穿越；缺目錄為空列表／零課程。frontmatter 欄位由 [schema](../../common/schemas/learn.ts)約束，YAML Date 轉 ISO 字串，未指定 Playground／評論預設關閉，保留額外 metadata。
-- 課程按數字 id 排序，章節缺 chapter_id 使用 0，缺標題使用 ungrouped；僅一組時初始展開。前後導航延續現有 id ±1 與零起算邊界，沒有改成跨缺號搜尋。
-- 本域不再複製 SWR 清單／目前 id／相鄰標題為 state，直接由已驗證清單和 Router 路徑推導；導航保留 scroll-to-top 與原 Pages Router URL。
-- is_playground 開啟 [Playground](../playground/BUSINESS.md)，is_comment 開啟 Giscus，與 [DEV 舊評論](../blog/components/BUSINESS.md)不同。內容顯示沿用 MDXComponent／既有 sanitize。
+## 課程從哪裡來
 
-## 歷史判斷與理由
+- [分類頁的 getStaticPaths](../../pages/learn/%5Bcontent%5D/index.tsx) 和 [內容頁的 getStaticPaths](../../pages/learn/%5Bcontent%5D/%5Bslug%5D.tsx) 依完整的 `LEARN_CONTENTS` 與所屬課程建路徑，未預建的路徑不動態生成。`getStaticProps` 找不到分類或指定課程時導向 `/404`。
+- [loadMdxFiles](../../common/libs/mdx.ts) 讀取 `src/contents/learn/<category>/*.mdx`，缺目錄回空陣列。[learnCategorySchema、lessonMetaSchema](../../common/schemas/learn.ts) 限定分類為單一路徑片段，驗證中繼資料，把 YAML 日期物件轉 ISO 字串並保留額外欄位。
+- [prepare-go.ts 的 lessons](../../../scripts/prepare-go.ts) 在建置時遍歷實際分類目錄，以同一個 loader 產生課程 ID、父分類、Slug 和標題。[Serve](../../../internal/learn/lessons.go) 從內嵌資料回傳 [LearnCard](components/LearnCard.tsx) 所需的 `slug` 計數或 [ContentDetail](components/ContentDetail.tsx) 所需的 `category` 清單。缺參數、多值或不合法路徑回 400，有效但未知的分類回 0 或空清單。首頁的 `is_show` 不參與這份索引。
 
-- `f5279ff` 保留本地 MDX 入口；本輪沒有新增課程或把空分類填入示例產品內容。移除衍生 state 是為了資料與導航同時更新，不增加額外效果同步層。
-- 直接 join 未驗證 category 原本可越過內容目錄；驗證放在共用 loader，API 與靜態資料入口共用，不只限制單一路由。
+## 章節與閱讀
 
-## 驗收重點
-
-- 檢查缺少 MDX、路徑越界與 metadata 格式錯誤時的處理，以及章節切換與 Playground 操作。
+- 分類頁按數字 `id` 排序，[groupContentByChapter](../../common/helpers/index.ts) 缺 `chapter_id` 時用 0，缺標題時用 `ungrouped`。[ContentList](components/ContentList.tsx) 僅有一組時預設展開。
+- [ContentDetail](components/ContentDetail.tsx) 從目前 Slug 取得 ID，缺失時以 0 計。前後導航按零起算邊界找相鄰的 `id ± 1`，不跨缺號。`handleNavigation` 找到目標後捲到頁首再變更網址。`is_playground` 控制 [Playground](../playground/BUSINESS.md)，`is_comment` 控制 [GiscusComment](../blog/components/GiscusComment.tsx)，兩者預設關閉。

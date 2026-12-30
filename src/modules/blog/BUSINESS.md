@@ -1,32 +1,17 @@
 # 公開文章閱讀與 URL 狀態
 
-本文件負責文章列表、搜尋與 URL 的顯示契約。[Article 身分、草稿、永久 alias 與同步規則](../../server/blog/BUSINESS.md)由內容 owner 保存；留言板與舊評論各自管理。
+[BlogPage](../../pages/blog/index.tsx) 掛載列表。公開集合、搜尋排名、草稿與舊網址由[文章查詢流程](../../server/blog/BUSINESS.md)決定。
 
-## 現行規則與例外
+## 列表、精選與網址
 
-- `/api/blog` 沿用 Number(value) 或既有預設值的查詢轉換，search／tag 的陣列沿用 String(value) 的逗號串接；featured 只有字串 true 啟用。API 預設每頁 9 篇、精選上限 4，列表 UI 請求每頁 6 篇。
-- [查詢實作](../../server/blog/repository.ts)把頁碼限制在可用頁數，空結果維持第 1 頁。搜尋與 featured／tag 條件可組合；排名與可見性連回內容 owner。
-- [列表](components/BlogListNew.tsx)保留搜尋輸入的 500ms debounce、搜尋／清除時回第 1 頁、淺層導航與 tag query。page 的 effect 是外部 Router 狀態同步，局部保留有理由的 React 規則例外。
-- 本輪保留既有 URL 行為：page／tag 來自 Router；search 使用元件輸入狀態，沒有額外加入初始 query.search 或 Back/Forward 的搜尋回填。這項產品行為若要改動，另列決策。
-- 列表、精選與首頁輪播使用同一個 Article API schema；錯誤形狀交由既有 SWR 錯誤／空狀態處理，不把型別斷言當作 HTTP 驗證。
-- 詳情與舊網址導向沿用內容 owner 的身分核對、locale 與永久 redirect，沒有增加獨立的 Slug 判斷。
-
-## 歷史判斷與理由
-
-2026-10-22 治理維持 Router effect、debounce 與查詢轉換，避免只為 lint 改變重新整理及分頁行為。新增 unknown → schema 的共用讀取方式後，本域完成遷移；不保留第二份未驗證的讀取路徑。
-
-## 驗收重點
-
-- [建置後 HTTP 驗收](../../../scripts/smoke-build.ts)檢查文章閱讀、全文搜尋、舊網址轉址與草稿可見性。列表分頁、標籤切換與精選文章顯示另需在瀏覽器確認。
-
-## 子索引與跨域連結
-
-- [DEV 舊評論](components/BUSINESS.md)
-
-- [功能索引](../BUSINESS.md)
-- [內容 owner](../../server/blog/BUSINESS.md)
+- [BlogListNew](components/BlogListNew.tsx) 每次請求 6 篇。輸入變動等 500 毫秒才查詢，搜尋與清除都回第 1 頁。淺層導航會寫入網址，`page`、`tag` 從 Router 讀取，搜尋文字只取元件狀態，重新整理或前進後退不由 `query.search` 回填。
+- [BlogFeaturedSection](components/BlogFeaturedSection.tsx) 取前 4 篇精選，[BlogCarousel](../home/components/BlogCarousel.tsx) 取前 4 篇最新文章。三者由 [fetchValidated](../../services/fetcher.ts) 配合 [articleListResponseSchema](../../common/schemas/blog.ts) 驗證，使用 `data.posts`。
+- [list](../../../internal/blog/search.go) 將 `page`、`per_page`、`featured_limit` 去除首尾空白後交給 `strconv.Atoi`。非正整數或解析失敗依序採 1、9、4。頁碼不超過最後一頁，空結果保留第 1 頁。
+- [Store.filter、list](../../../internal/blog/search.go) 允許組合搜尋、標籤和精選。重複的 `search` 或 `tag` 以逗號串接，標籤轉小寫後比對完整 Slug。只有單一 `featured=true` 會限制 `posts`。`featured_posts` 另從全部公開文章挑選，不受當前搜尋、標籤或分頁影響。
 
 ## 文章閱讀目錄與 Giscus
+
+[BlogDetail](components/BlogDetail.tsx) 組裝正文、目錄、標籤與留言。標題由 [rehypeArticleHeadings](../../common/libs/rehypeArticleHeadings.ts) 產生，[useArticleToc](components/useArticleToc.ts) 追蹤章節，[ArticleTableOfContents](components/ArticleTableOfContents.tsx) 與 [RailToc](components/RailToc.tsx) 決定顯示方式，[GiscusComment](components/GiscusComment.tsx) 依 [SITE_GISCUS_CATEGORY](../../common/config/site.ts) 綁定討論。另見 [DEV 舊評論](components/BUSINESS.md)。
 
 - Blog 的最終 HAST 在 raw HTML 與 sanitize 之後，為正文 H1–H3 產生 SSR anchor 與完整純文字目錄 label；ID 保留中文，重複名稱防碰撞，inline code 延遲載入不會遺漏文字。其他 Markdown 消費端預設不啟用此處理。
 - 目錄只讀這些 metadata；視窗達 98rem 時，在正文容器外左側顯示 12rem 寬的 sticky 目錄，與正文間隔 2rem，不占用正文寬度。較窄視窗在文首使用預設收合的 details，沒有標題則隱藏。原生 anchor 保留 hash，scroll margin 避開頂欄，Observer 標示章節並在內容變更／卸載清理，reduced motion 沿用原生偏好。

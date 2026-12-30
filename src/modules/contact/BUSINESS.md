@@ -1,18 +1,8 @@
-# 聯絡表單
+# 聯絡表單與預約
 
-## 現行規則與例外
+1. [ContactForm 的 handleSubmit](components/ContactForm.tsx) 以瀏覽器 `required`、`email` 和 [contactFormSchema](../../common/schemas/contact.ts) 檢查 `name`、`email`、`message`。送出期間顯示進度，請求內容包在 `formData`。
+2. [Contact](../../../internal/services/contact.go) 接收 `application/json` 或 `application/ld+json`。三欄必須是非空字串，不另要求電郵有頂級網域。只轉送這三欄，`access_key` 由伺服器的 `CONTACT_FORM_API_KEY` 提供，忽略呼叫端多送的欄位。
+3. [fetchObject](../../../internal/services/http.go) 以 multipart 表單送到 Web3Forms。需上游 2xx 且回傳 JSON 物件，`message` 可省略，若有則須為字串。[Contact](../../../internal/services/contact.go) 不檢查上游 `success` 旗標。缺金鑰、輸入或回應格式錯誤及請求失敗都回 500 和 `Something went wrong!`。
+4. `handleSubmit` 依站內 HTTP 200 顯示成功並清空，失敗保留文字。此結果不確認收件人已收到郵件。
 
-- 表單輸入為 name、email、message 三個非空字串；原生 required／email 控制使用者輸入。API 不額外要求 email 的 TLD，保留瀏覽器可接受的 a@b。
-- CONTACT_FORM_API_KEY 僅在送出功能使用，缺設定沿用 HTTP 500／`Something went wrong!` 失敗體驗，不阻擋建置。只轉送三欄，`access_key` 永遠由伺服器提供，客戶端不能覆寫。
-- Web3Forms 成功回應實際消費 message；外部 exception／異型 message 走相同 500。保留原 API 的 HTTP 200→前端成功判斷，沒有藉治理改寫為 provider success 旗標政策。
-- 送出中顯示進度文字；成功提示並清空，失敗提示且保留文字。缺預約網址時顯示空狀態；沒有新增寄信服務或變更排程。
-- [API](../../app/api/%5Bservice%5D/route.go)、[Web3Forms 轉送](../../../internal/services/contact.go)、[schema](../../common/schemas/contact.ts)。
-
-## 歷史判斷與理由
-
-- `f5279ff` 保留 Web3Forms 流程，`c217f7e` 集中設定。Go API 以標準庫 multipart 表單轉送。
-- 原先 for-in 轉送任意欄位可覆寫伺服器金鑰；本輪在請求邊界剝除額外欄位，維持網站既有三欄合法輸入。
-
-## 驗收重點
-
-- 以隔離的寄信服務檢查輸入與回應格式，確認用戶端無法覆寫金鑰，失敗保留輸入，成功才清空。
+[BookACall](components/BookACall.tsx) 獨立讀取 `SITE_BOOK_CALL_URL`，沒有預約網址就顯示 `messages.contact.noScheduleLink`。

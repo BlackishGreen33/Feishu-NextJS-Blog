@@ -1,19 +1,7 @@
 # DEV 舊評論
 
-## 現行規則與例外
+[BlogDetail](BlogDetail.tsx) 現在掛載 [GiscusComment](GiscusComment.tsx)。舊的 [CommentList](CommentList.tsx) 和 `/api/comments` 仍保留，與 [Firebase 留言板](../../chat/BUSINESS.md) 的權限及刪除流程各自獨立。
 
-- 舊評論仍使用 DEV comments 的 a_id 關聯舊文章數字 id，與 [Firebase 留言板](../../chat/BUSINESS.md)的登入／作者／管理員規則各自獨立。
-- 未配置 Go 來源中的 devtoUsername 回傳空清單；讀取來源例外由 `/api/comments` 保留 HTTP 200、status=false envelope。
-- 顯示消費 id_code、created_at、body_html、user.name／profile_image_90，允許額外來源欄位與可省略 children。所有子評論 HTML 都經 [Go 來源服務](../../../../internal/services/comments.go)遞迴清洗；顯示端不重加已移除的 HTML attributes。
-- Go 使用 bluemonday，沿用 [rehype-sanitize 允許清單](../../../common/libs/htmlSanitizer.ts)的標籤與屬性限制，禁 script／style／iframe 與事件屬性，連結協定限原有 http／https／mailto。不能以 Zod 字串驗證取代 HTML sanitize。
-- CommentList 顯示頂層資料與呼叫端 totalComments；現有 Feishu 閱讀頁沒有掛載此舊元件。本輪保留 API 與元件，沒有重新加入產品介面或把 children 新增為可見巢狀 UI。
-- [API](../../../app/api/%5Bservice%5D/route.go)、[契約](../../../common/schemas/comments.ts)。
-
-## 歷史判斷與理由
-
-- `31ab4b5` 將 HTML 清洗集中於渲染邊界；本輪保留成熟 sanitizer，遞迴清洗與顯示各有驗證。
-- 刪除全專案搜尋確認沒有消費者的 DEV 文章列表／詳情／views 函式；現行文章與 views 已走 Feishu／Firebase。沒有移除仍使用的評論出口。
-
-## 驗收重點
-
-- 確認來源回應通過資料契約，並檢查頂層與巢狀評論的 HTML 都已清洗。
+- [Comments](../../../../internal/services/comments.go) 中 `devtoUsername` 目前為空字串，因此直接回成功的空陣列，不向 DEV 取得評論。
+- 來源啟用時，`Comments` 將 `post_id` 作為 DEV 的 `a_id`。[sanitizeComments、commentPolicy](../../../../internal/services/comments.go) 檢查 `id_code`、`created_at`、`body_html`、使用者名稱和頭像，遞迴清洗 `children`。bluemonday 僅保留允許的標籤及連結 `href`，允許相對路徑及 http、https、mailto，丟棄 script、style、iframe 內容。
+- 來源讀取、解析或欄位驗證失敗時，[cached](../../../../internal/services/http.go) 回 HTTP 200 和 `status=false`。`CommentList` 用 [commentResponseSchema](../../../common/schemas/comments.ts) 驗證結果，依呼叫端 `totalComments` 顯示計數或空狀態，僅渲染頂層 [CommentItem](CommentItem.tsx)。

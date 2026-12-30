@@ -1,12 +1,13 @@
 import { glob, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 
 const root = path.resolve(process.argv[2] || '.');
 const files = new Map();
 const errors = [];
-const parser = unified().use(remarkParse);
+const parser = unified().use(remarkParse).use(remarkGfm);
 const visit = (node, callback) => {
   callback(node);
   for (const child of node.children || []) visit(child, callback);
@@ -39,10 +40,14 @@ for (const [file, edges] of files) {
   if (
     file === entry &&
     tree.children.some(
-      (node) => !['heading', 'list', 'definition'].includes(node.type),
+      (node, index) =>
+        !(index === 1 && node.type === 'paragraph') &&
+        !['heading', 'table', 'list', 'definition'].includes(node.type),
     )
   ) {
-    errors.push('Root BUSINESS.md must contain only headings and index lists');
+    errors.push(
+      'Root BUSINESS.md allows an opening summary, headings, index tables and lists',
+    );
   }
 
   const definitions = new Map();

@@ -1,19 +1,14 @@
 # 留言板互動
 
-## 現行規則與例外
+[Chat](components/Chat.tsx) 依登入狀態載入公開留言。顯示哪些操作由回傳的 `viewer` 決定，實際權限、限額與分頁由[留言板服務](../../../internal/guestbook/BUSINESS.md)檢查。
 
-- [Chat](components/Chat.tsx)依登入身分重新載入，頁面每次 20 則、widget 每次 10 則。前端合併以 id 去重並沿用時間／id 排序，不取代[伺服器權限與分頁規則](../../server/guestbook/BUSINESS.md)。
-- [輸入元件](components/ChatInput.tsx)等待送出結果，失敗保留文字供重試，成功才清空；送出期間禁止重複送出，結束後回復 focus。
-- [Firebase auth hook](hooks/useFirebaseGuestbookAuth.ts)訂閱既有外部初始化；缺設定時 hydration 後結束 loading。Chat 的讀取 loading 與 auth 初始化保留有理由、僅限必要位置的 set-state-in-effect 例外。
-- Google／GitHub 登入、登出與已有錯誤提示保持原流程。[瀏覽器服務](../../services/guestbook.ts)向 [Go API](../../app/api/guestbook/messages/route.go) 傳送 Firebase ID token。成功回應經 schema 驗證後才進入顯示狀態。
+## 登入與載入
 
-## 歷史判斷及驗證
+- [ChatAuth](components/ChatAuth.tsx) 提供 Google 和 GitHub 登入。[useFirebaseGuestbookAuth](hooks/useFirebaseGuestbookAuth.ts) 訂閱 Firebase 身分變化，未設定時在掛載後結束載入。
+- [loadMessages](components/Chat.tsx) 在身分變化後重新載入，完整頁每次 20 則，縮小版每次 10 則。[fetchGuestbookMessages](../../services/guestbook.ts) 隨已登入的請求附上 ID token，並驗證 [guestbookPageSchema](../../common/schemas/guestbook.ts)。
+- `configured=false` 時清空列表。續載用 `nextCursor` 取得較舊的留言，由 [mergeMessages、sortMessages](components/Chat.tsx) 依 ID 去重，再按時間和 ID 排序。
 
-2026-10-22 治理保留載入與失敗重試語意，沒有用延遲到 microtask 的方式隱藏 React 診斷。
+## 發布與移除
 
-- 確認送出失敗可重試、成功後清空輸入，缺少 Firebase 設定時能結束載入。
-
-## 子索引與跨域連結
-
-- [功能索引](../BUSINESS.md)
-- [留言板操作 owner](../../server/guestbook/BUSINESS.md)
+- [ChatInput](components/ChatInput.tsx) 在輸入空白或送出中停用按鈕。等待 [handleSendMessage](components/Chat.tsx) 成功後才清空，失敗保留文字，結束後恢復焦點。
+- [handleDeleteMessage、handleModerateMessage](components/Chat.tsx) 等候 [deleteGuestbookMessage、moderateGuestbookMessage](../../services/guestbook.ts) 成功，再移除已刪除或已隱藏的項目。`published` 回應只更新列表內同 ID 的留言，這個畫面沒有另外讀取隱藏清單。

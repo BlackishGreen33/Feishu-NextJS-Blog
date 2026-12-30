@@ -1,17 +1,11 @@
-# 語言、路徑與 SEO
+# 語系、首頁文案與網址
 
-## 現行規則與例外
+## 首頁顯示什麼
 
-- 支援 zh-TW、zh-CN、en，預設 zh-TW；未知或未指定 locale 回到預設。文案沿用 base 定義與三語 messages，純文案不另拆出業務 owner。
-- 預設語言路徑不加 prefix，其他語言加 `/zh-CN` 或 `/en`；canonical／language alternates 會移除既有語言 prefix、query 與 hash，避免雙重 prefix。
-- LanguageSwitcher 先寫一年有效的 NEXT_LOCALE、path=/、SameSite=Lax，再沿用 pathname、query、asPath 呼叫 Pages Router 的 locale 導航；選擇目前語言不重複導航。
-- 導覽與 SEO 使用同一 locale 正規化與 site config，不建立第二份語言偵測或翻譯快取。[路徑與 SEO](../common/config/seo.ts)、[切換元件](../common/components/elements/LanguageSwitcher.tsx)。
+- [LOCALES、DEFAULT_LOCALE、MESSAGES](messages/index.ts) 將 [繁體中文 zhTWMessages](messages/zh-TW.ts)、[簡體中文 zhCNMessages](messages/zh-CN.ts) 和 [英文 enMessages](messages/en.ts) 對應到 `zh-TW`、`zh-CN`、`en`。[normalizeLocale、getMessages](index.ts) 對缺少或未知語系採 `zh-TW`。
+- [Introduction](../modules/home/components/Introduction.tsx) 經 [useSiteConfig、getSiteConfig](../common/config/site.ts) 讀取 `site.profileGreeting`、`site.profileBio` 及 `site.profileFacts`。個人簡介使用 `profileBio`，所在地取自 `profileFacts`，陣列空時隱藏列表。[經歷與教育](../modules/about/BUSINESS.md) 使用獨立的 `about` 欄位。
 
-## 歷史判斷與理由
+## 切換語言與搜尋引擎網址
 
-- 本輪保留既有三語與無 prefix 預設語言，僅明確處理 async 事件回呼；不能因型別收緊改寫網站永久路徑或清掉 query。
-- 顯示與水合策略連回 [共通互動 owner](../common/components/elements/BUSINESS.md)，不在這裡重複主題或 mobile 規則。
-
-## 驗收重點
-
-- 確認切換語言保留查詢參數、寫入 cookie，且網址前綴、錨點與 SEO 連結符合所選語言。
+- [LanguageSwitcher 的 handleSwitchLocale](../common/components/elements/LanguageSwitcher.tsx) 選到目前語系時不動作。切換前先寫入一年有效、路徑為 `/`、`SameSite=Lax` 的 `NEXT_LOCALE`，再將原 `pathname`、`query`、`asPath` 交給 Pages Router 導航。
+- [normalizePath、getLocalePath](../common/config/seo.ts) 去掉既有語系前綴、查詢和片段，再按新語系產生網址。繁中不加前綴，其他語系加 `/zh-CN` 或 `/en`。[getCanonicalUrl、getLanguageAlternates](../common/config/seo.ts) 與[文章舊網址轉址](../server/blog/BUSINESS.md) 共用這套規則。

@@ -1,71 +1,35 @@
-# Article 身分與永久 Slug alias
+# 文章身分、公開閱讀與搜尋
 
-本文件說明飛書文件如何發布為站內文章，以及改名、同步與清理媒體時須保留的資料。
+[發布流程](../../../internal/publish/BUSINESS.md) 寫入的 `index.json` 決定可查詢的文章。`sourceNodeToken` 是身分，Slug 是可變的網址片段。改名後的永久別名（alias）將舊 Slug 指回同一節點。
 
-## 內容發布名詞
+## 讀取來源與例外
 
-- **Source Document** 是指定飛書知識庫中的來源文件。改名或更換公開路徑不會改變文件身分。
-- **Article** 是由來源文件轉換而成的站內文章。每份文件最多對應一篇文章，包含草稿與隱藏文章。
-- **Publication State** 決定文章能否被公開查詢。草稿預設不公開。
-- **Slug** 是文章網址中可變更的路徑片段。文章身分由 `sourceNodeToken` 決定。
-- **Reconciliation** 是將站內文章與來源文件逐一比對並同步的過程。單篇暫時無法轉換時，保留最後一次成功的結果，繼續處理其他文件。
-- **Asset** 是文章引用的媒體。只要還有文章引用，就保留該媒體。
+| 環境                                | 讀取順序                                                                                                                                                                                                                                 | 程式依據                                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 本機或未設定 Blob 憑證              | 每個檔案先讀 `.cache/feishu-blog`，缺檔才讀 `data/feishu-blog`。隨倉庫附的 [index.json](../../../data/feishu-blog/index.json) 只列一篇 CSS 範例。Pages 依檔案修改時間與大小重用解析結果，Go 由 [Seed](../../../data/embed.go) 內嵌範例。 | [readArtifact、readJsonFile](storage.ts)、[Store.read](../../../internal/blog/storage.go) |
+| Vercel 且有 `BLOB_READ_WRITE_TOKEN` | 只讀公開 Blob 的 `feishu-blog/`。Pages 以 `head` 取得網址，資料與缺檔結果快取 60 秒。Go 透過 `Get` 讀取，公開儲存不接受 `cache=0`。                                                                                                      | [readBlobJson](storage.ts)、[StorageName、Store.read](../../../internal/blog/storage.go)  |
 
-## 現行規則與例外
+- [articleIndexSchema、articleSchema、articleSearchIndexSchema](../../common/schemas/blog.ts) 接受額外欄位、可空的 `cover`，舊索引可缺 `redirects`。[z.toJSONSchema](../../../scripts/prepare-go.ts) 匯出相同契約供 Go [validate、Store.Read](../../../internal/blog/storage.go) 檢查。JSON 語法或欄位錯誤會拋錯，不能當作缺檔處理。
+- [getArticleIndex](repository.ts) 與 [Store.published](../../../internal/blog/search.go) 在找不到文章索引時報錯，均排除 `draft`。磁碟或 Blob 單獨留有文章檔，不足以讓文章公開。
 
-- Article 的 id 使用 sourceNodeToken；來源標題或 Slug 改變不代表建立另一篇 Article。sourceDocumentId 保留來源文件資訊，不能取代目前讀取流程的 sourceNodeToken 身分核對。
-- Slug 優先由 frontmatter.slug、frontmatter.title、文件標題產生；衝突時分配唯一 Slug。現有 active Slug 與永久 alias 都會佔用名稱，永久 alias 不可重新分配為任何 Article 的 active Slug。
-- Article 改名時，舊 Slug 成為綁定 sourceNodeToken 的永久 alias。再次改名後，既有 alias 仍指向該來源目前的 active Slug；來源暫時不在公開集合時，alias 紀錄仍保留。
-- 公開查詢先以 index 判斷目前有效 Article，不能只憑磁碟或 Blob 上存在 JSON 就回傳。讀到的 artifact 必須同時符合 index 的 slug 與 sourceNodeToken；不符時不回傳該 Article。同步重用舊 artifact 也須核對這兩個欄位。
-- Article 與 index 的 local／Blob JSON（含快取命中）須先通過[資料契約](../../common/schemas/blog.ts)。缺檔才沿用既有 fallback；JSON 語法或形狀損壞應拋錯，中止同步發布及清理，不能當成空集合或改讀 seed 掩蓋損壞。舊 index 可沒有 redirects，cover 可為 null，額外欄位保留；此試點不額外限制日期字串、URL 或正規化來源 frontmatter。
-- redirect 只有在舊 Slug 不是 active Slug、目標存在於該次可見 Article 集合，且目標 sourceNodeToken 與 alias 一致時才成立。草稿預設不在公開集合；內部明確要求 includeDraft 時沿用其可見性選擇。
-- 詳情路由先處理 redirect，再讀目前 Article。成功導向保留 locale，使用永久 redirect；寫入 HTTP Location 前對目標 Slug 路徑段做 URI 編碼，儲存的 Slug 維持原值，中文舊連結同樣適用。舊 artifact 在 index／redirect／同步狀態發布後清理。這個先後順序不代表整個儲存流程具有原子性。
+## 詳情與永久轉址
 
-目前依據：[同步與 Slug 分配](../../../internal/publish/sync.go)、[索引與身分查詢](./repository.ts)、[詳情路由](../../pages/blog/%5Bslug%5D.tsx)、[Article 型別](../../common/types/blog.ts)。
+1. [getStaticPaths](../../pages/blog/%5Bslug%5D.tsx) 取公開 Slug，讀取失敗則先產生空路徑集合。未預建路徑在請求時阻塞生成。
+2. [getStaticProps](../../pages/blog/%5Bslug%5D.tsx) 先呼叫 [getArticleRedirectBySlug](repository.ts)。舊 Slug 不能是現行公開 Slug，目標須仍公開且 `sourceNodeToken` 等於別名所記錄的節點。成立時用 `encodeURIComponent` 編碼目標片段，再以 [getLocalePath](../../common/config/seo.ts) 保留語系，回永久 308。
+3. 沒有有效別名時，[getArticleBySlug](repository.ts) 先找索引，再核對內文的 `slug`、`sourceNodeToken` 和 `draft`。缺檔、草稿、身分不符或不合法的路徑片段均不顯示。有效路徑的文章、轉址及找不到文章的結果均設 `revalidate: 60`。
 
-## 內容同步與 Asset
+## 列表與搜尋
 
-[建置腳本](../../../scripts/prepare-go.ts)將 Zod 契約匯出為 JSON Schema，供 Go 驗證索引、文章與同步狀態。Pages Router 的預先渲染及 ISR 仍直接以 Zod 讀取相同資料。
-
-- [Go 同步入口](../../../internal/publish/sync.go) 延遲取得來源與 publication。optional 模式缺少 Feishu 設定時，不讀取來源或持久化資料；必要模式仍回報缺少設定。
-- [Reconciliation](../../../internal/publish/article.go) 以 sourceDocumentId、parser contentVersion、coverToken 及 revisionId（缺少時使用 edit time）判斷能否重用。parser 版本更新即使來源 revision 不變也須重建。
-- 單篇 inspect／read 暫時失敗時，保留最後成功且通過 Slug／身分核對的 Article 與同步狀態；沒有可用舊內容才省略。無法讀取既有儲存資料會中止，不把損壞資料當空狀態。
-- [Feishu transport](../../../internal/feishu/client.go) 驗證實際消費的回應。清單必須有 items；has_more 為 true 時必須有下一頁 token，避免把不完整來源當成完整空清單。正常空清單仍有效。
-- HTTP 429 及既有業務限流最多重試兩次；HTTP Retry-After 優先，其餘沿用線性退避。下載保留原始位元組、Content-Type、Content-Disposition。mention、reminder、source_synced 由[renderer 正規化](../../../internal/docx/render.go)負責，其他擴充欄位保留給既有 renderer。
-- [Asset manager](../../../internal/publish/assets.go) 以 token 共用下載與引用；只清理未被任何下一版 Article 引用的 Asset。實體刪除失敗會保留 metadata，讓後續同步重試。
-- 先寫入文章與媒體，再發布文章索引和搜尋索引。兩份索引都寫入成功後，才清理未引用的媒體、儲存同步狀態並移除舊路徑的文章檔案。各次寫入不構成跨檔案交易。
-
-歷史依據：[來源／發布邊界 f2386bd](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/f2386bd)、[失敗狀態保留 65527d8](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/65527d8)、[parser 更新重建 4475175](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/4475175)。2026-10-22 治理把 schema 與正規化責任集中，保留上述契約；用缺失／損壞回應拒絕測試防止誤清理。
-
-## 搜尋排序
-
-[搜尋索引與查詢](../../../internal/blog/search.go)的字詞全部必須匹配；每個字詞的 title／tag／summary／body 權重依序為 80／50／30／10，同分以發布日期排序。缺少搜尋索引時只以既有 summary 建立 fallback；命中 excerpt 優先取 body，再取 summary。沒有搜尋詞時沿用日期排序。
+- [List、list、Store.filter](../../../internal/blog/search.go) 先讀公開集合，依 [byDate](../../../internal/blog/article.go) 從新到舊排序。只在有搜尋詞時讀 `search-index.json`。搜尋索引缺檔、缺該篇、節點不符或該筆標為草稿時，改用公開索引內的標題、標籤與摘要比對，不讀正文。索引損壞仍報錯。
+- [score、excerpt](../../../internal/blog/search.go) 將關鍵詞轉小寫並按空白切分。每個詞都要命中，標題、標籤名稱、摘要、正文分別加 80、50、30、10 分，可跨欄累加。同分保留發布日期順序。`matchedExcerpt` 優先擷取正文，再取摘要，最多取 160 個 UTF-16 單位並在截斷處加 `...`。
+- [List](../../../internal/blog/search.go) 設 `s-maxage=60`、`stale-while-revalidate=300`。分頁、精選、網址狀態與討論串見[公開閱讀介面](../../modules/blog/BUSINESS.md)。
 
 ## 歷史判斷及理由
 
-| 判斷                             | 理由與目前狀態                                                                        | 來源                                                                                                                                                                                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 改名保留舊路徑並清理舊 artifact  | 舊連結應找到同一 Article；殘留 JSON 不能使舊路徑繼續回傳過期內容。現行有效。          | [a755b42](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/a755b425b905f0d02017dd330698fff550c469fc)                                                                                                                                |
-| 讀取與重用 artifact 必須核對身分 | Slug 與檔案存在不足以證明內容屬於正確 Source Document。現行有效。                     | [e38cd14](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/e38cd1422bed1e81738680a094af35529dfbe3ea)、[對應回歸測試 c6cbe6a](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/c6cbe6a34cb6cc571bc53b05748aefdfb581c092) |
-| alias 永久保留且不得重用         | 舊網址不能日後指向另一篇 Article。                                                    | [901fd1e](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/901fd1e981df93496837c6074dbcc196b7886612)                                                                                                                                |
-| 儲存讀取區分缺檔與損壞資料       | 2026-10-22 治理試點：只驗證既有消費欄位，避免收緊合法契約；損壞資料不能進入同步清理。 | [資料契約](../../common/schemas/blog.ts)、[Go 儲存實作](../../../internal/blog/storage.go)、[頁面讀取](storage.ts)                                                                                                                              |
+| 判斷                             | 理由與目前狀態                                                               | 來源                                                                                                                                                                                                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 改名保留舊路徑並清理舊 artifact  | 舊連結應找到同一 Article。殘留 JSON 不能使舊路徑繼續回傳過期內容。現行有效。 | [a755b42](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/a755b425b905f0d02017dd330698fff550c469fc)                                                                                                                                |
+| 讀取與重用 artifact 必須核對身分 | Slug 與檔案存在不足以證明內容屬於正確 Source Document。現行有效。            | [e38cd14](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/e38cd1422bed1e81738680a094af35529dfbe3ea)、[對應回歸測試 c6cbe6a](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/c6cbe6a34cb6cc571bc53b05748aefdfb581c092) |
+| alias 永久保留且不得重用         | 舊網址不能日後指向另一篇 Article。                                           | [901fd1e](https://github.com/BlackishGreen33/Feishu-NextJS-Blog/commit/901fd1e981df93496837c6074dbcc196b7886612)                                                                                                                                |
 
-## 驗收重點
-
-2026-10-23 正式站的 CSS 舊網址揭露未編碼中文轉址造成 500；先前 fixture 僅有 ASCII Slug。現以實際中文新舊 Slug 驗證三個語系，避免將有效 alias 的資料查詢成功誤當成 HTTP 轉址成功。
-
-- [建置後 HTTP 驗收](../../../scripts/smoke-build.ts)會啟動 Next.js，確認三個語系的中文舊網址回傳 308、目標文章能閱讀與搜尋，並拒絕草稿及身分不符的轉址。
-
-## 子索引與跨域連結
-
-- [伺服器業務索引](../BUSINESS.md)
-- [公開閱讀與 URL 狀態](../../modules/blog/BUSINESS.md)
-- [事件同步、queue 與 lease](sync-trigger/BUSINESS.md)
-
-消費端應連回本文件；工程規約與執行命令見 [AGENT.md](../../../AGENT.md)。
-
-## 程式碼文字背景的同步
-
-- 2026-10-24 的內容轉換版本 2 在來源 renderer 保留 code text_run 的背景範圍，未改動來源 revision 的舊版 Article 也須重建。
-- 有背景的 code 使用受限 HTML 與專用 data attribute；文字、換行及表格分隔符號以 entities 穿過既有巢狀轉換。無背景沿用原路徑，YAML／JSON page meta 不改。
-- 一般 fenced code 維持排除；已由分欄／提示框／複雜表格轉成 HTML 的 code 維持原先納入正文萃取的行為。來源以只供後端萃取使用的標記記錄此差別，避免只有加入背景就改變摘要、搜尋及閱讀時間。轉換／讀取失敗保留最後成功內容的規則不變。
+中文 Slug 曾因轉址未編碼而失敗。[smoke-build.ts 的 main](../../../scripts/smoke-build.ts) 檢查三語 308、目標文章閱讀與搜尋，以及草稿和節點不符的轉址。

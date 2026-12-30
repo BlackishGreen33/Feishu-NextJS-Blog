@@ -1,19 +1,7 @@
-# 搜尋與 AI 互動
+# 站內搜尋與 AI 互動
 
-## 現行規則與例外
-
-- CommandPalette 結合既有選單與最多五篇公開文章；查詢 debounce 500ms。站內搜尋與資料契約連回[內容 owner](../../server/blog/BUSINESS.md)，provider 與 context 連回[AI owner](../../server/ai/BUSINESS.md)。
-- 無結果時可沿用 Google 搜尋或詢問 AI。開始 AI 後停用 Combobox 選擇；原 isEmptyState 與 AI active 表示相同狀態，改為衍生值。
-- [AI request hook](hooks/useAiAssistant.ts)在新請求／關閉時取消送往 [Go 聊天 API](../../app/api/chat/route.go) 的舊請求，用 controller 身分忽略過期 callback；關閉外部 Dialog 時清除輸入與回應狀態。此 reset 有局部、有理由的 React 例外。
-- [顯示元件](components/AiResponses.tsx)保留 typewriter、fallback 文案與串流 Markdown 正規化；新串流須重設舊文字與計時器，因此保留該位置的 React 例外。使用既有 MDX 顯示，AI 回覆不接受 raw HTML。
-
-## 歷史判斷及驗證
-
-2026-10-22 治理把 request／取消狀態從 CommandPalette 下沉至 hook；現有呼叫、顯示與 callback 完成時機保留。
-
-- 確認取消後忽略舊回呼，重新提問時重設打字動畫，並檢查串流 Markdown 的分段顯示。
-
-## 子索引與跨域連結
-
-- [功能索引](../BUSINESS.md)
-- [AI server owner](../../server/ai/BUSINESS.md)
+1. [CommandPalette](../../common/components/elements/CommandPalette.tsx) 開啟時結合選單和[公開文章](../../server/blog/BUSINESS.md)。輸入變動等 500 毫秒後查詢，`ARTICLE_RESULT_LIMIT` 為 5。沒有關鍵詞時取最新文章。
+2. 關鍵詞非空、文章已載入且所有分組都沒有結果，才顯示 [QueryNotFound](components/QueryNotFound.tsx)。可改用 Google 搜尋或詢問 AI。選擇 AI 後 `askAssistantClicked` 會停用選單選取。
+3. [useAiAssistant](hooks/useAiAssistant.ts) 的 `handleAskAiAssistant` 先中止前一次請求，清空舊回覆，再由 [sendMessageStream](../../services/ai.ts) 送出問題。站內資訊、語系和上游錯誤由 [AI 助手](../../../internal/ai/BUSINESS.md) 處理。
+4. 收到第一段文字就停止等待，後續逐段附加。若已有部分回覆，發生錯誤時保留文字並在末尾附上提示。[AiResponses](components/AiResponses.tsx) 使用 [normalizeStreamingMarkdown](libs/normalizeStreamingMarkdown.ts) 處理尚未完成的 Markdown，逐步顯示並關閉原始 HTML。
+5. [handleAiClose](hooks/useAiAssistant.ts) 中止請求並重設狀態。每個回呼都會比對 `AbortController` 身分，避免舊結果覆蓋新問題。
