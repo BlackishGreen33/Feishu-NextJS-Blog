@@ -53,20 +53,20 @@
 ## 亮點
 
 - 以飛書知識庫空間作為內容來源，透過官方 API 同步 Wiki / Docx 內容
-- 使用 `feishu-docx` 將 block JSON 轉為 Markdown，並保留圖片與附件下載能力
+- 由 Go 將飛書區塊轉為 Markdown，下載圖片與附件並重寫內鏈
 - 以標準化 `Article` 模型供首頁、部落格列表與文章詳情頁共用
 - 支援 `zh-TW`、`zh-CN`、`en` 三語路由與對應的 canonical / alternate SEO 配置
 - 內建文章搜索、命令面板搜索與 `Cmd/Ctrl + K` 快捷入口
 - 站點包含首頁、Dashboard、Projects、Blog、Learn、About、Contact、Guestbook、Playground
 - Guestbook / Chat Widget 可選配 Firebase Realtime Database
 - 支援本地文件存儲與 Vercel Blob 兩種資產後端
-- 透過 Vercel Cron 執行定時同步，避免前台請求時直連飛書
+- 飛書事件經 Vercel Queues 觸發同步，GitHub Actions 每 6 小時補跑一次
 
 ## 架構
 
 ```mermaid
 flowchart LR
-    A["Feishu Wiki / Docx"] --> B["Sync Script"]
+    A["Feishu Wiki / Docx"] --> B["Go sync"]
     B --> C["Markdown"]
     B --> D["Article JSON Index"]
     B --> E["Downloaded Assets"]
@@ -79,28 +79,38 @@ flowchart LR
 
 ## 技術棧
 
-| 層級                 | 技術                                        |
-| -------------------- | ------------------------------------------- |
-| Framework            | Next.js 16, React 19, TypeScript            |
-| Styling              | Tailwind CSS 4, Framer Motion, next-themes  |
-| Content              | Feishu Open API, `feishu-docx`, gray-matter |
-| Data Fetching        | SWR, Axios                                  |
-| Storage              | Local filesystem, Vercel Blob               |
-| Interactive Features | Firebase, command palette, JS playground    |
-| Quality Gates        | Oxlint, Prettier, TypeScript, Rstest        |
+| 層級                 | 技術                                       |
+| -------------------- | ------------------------------------------ |
+| Framework            | Next.js 16, React 19, TypeScript           |
+| Styling              | Tailwind CSS 4, Framer Motion, next-themes |
+| Backend              | Go 1.27.5, Next.js Go routes               |
+| Content              | Feishu Open API, Markdown, YAML            |
+| Data Fetching        | SWR, Axios                                 |
+| Storage              | Local filesystem, Vercel Blob              |
+| Interactive Features | Firebase, command palette, JS playground   |
+| Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
+
+頁面沿用 Pages Router。19 條 API 使用 Next.js 的[實驗性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 透過 `scripts/prepare-go.ts` 準備多語頁面資訊、課程目錄、文章契約與 Go 模組。
+
+[網站功能與發布規則](BUSINESS.md)
 
 ## 專案結構
 
 ```text
 .
-├── data/feishu-blog/           # 同步後的文章索引與文章 JSON
-├── public/feishu-assets/       # 下載後的封面圖與文內資產
+├── cmd/feishu-sync/           # 飛書同步命令
+├── internal/                  # Go 業務邏輯與外部服務
+├── .cache/feishu-blog/        # 本機同步的索引與文章
+├── public/local-feishu-assets/# 本機下載的資產
+├── data/feishu-blog/          # 隨倉庫提供的文章資料
+├── public/feishu-assets/      # 隨倉庫提供的資產
 ├── scripts/                    # 同步與倉庫工具腳本
 ├── src/
+│   ├── app/api/               # Go 路由，使用 experimental.goRoutes
 │   ├── common/                 # 共用配置、版面、hooks、stores、UI helpers
 │   ├── modules/                # 頁面級功能模組
-│   ├── pages/                  # Next.js 路由與 API 端點
-│   └── server/blog/            # 飛書同步、存儲與資料倉儲邏輯
+│   ├── pages/                 # Pages Router 頁面
+│   └── server/blog/           # 預先渲染與 ISR 讀取文章
 ├── README.md
 ├── README.zh-CN.md
 └── README.en.md
@@ -110,10 +120,11 @@ flowchart LR
 
 ### 1. 安裝依賴
 
-使用 Node.js 24 LTS（版本來源為 `.nvmrc`）與 pnpm 10.32.1；透過 Corepack 執行專案指定的 pnpm，避免使用 PATH 中其他版本。
+使用 Node.js 24（`.nvmrc`）、pnpm 12.31.0（`package.json`）與 Go 1.27.5（`go.mod`）。Corepack 會選用專案指定的 pnpm。
 
 ```bash
 corepack pnpm install --frozen-lockfile
+corepack pnpm check:go
 ```
 
 ### 2. 建立本地環境變數
@@ -122,7 +133,7 @@ corepack pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```
 
-至少需要配置以下飛書同步相關變數：
+只有同步飛書時需要填寫 `FEISHU_*`。本機預覽可以沿用倉庫內的文章。
 
 ```bash
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
@@ -140,7 +151,7 @@ FEISHU_SPACE_ID=
 corepack pnpm feishu:sync
 ```
 
-如果本地沒有飛書憑證，應用會回退到倉庫裡已提交的範例資料。
+手動同步缺少憑證會報錯。只想預覽範例時可跳過這一步，`predev` 會用 `--optional` 安全略過同步。
 
 ### 4. 啟動開發伺服器
 
@@ -152,25 +163,26 @@ corepack pnpm dev
 
 ## 環境變數
 
-| 變數                                                                    | 必填     | 用途                                  |
-| ----------------------------------------------------------------------- | -------- | ------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                                  | Yes      | SEO、sitemap 與公開鏈接使用的站點 URL |
-| `SITE_URL`                                                              | Yes      | 伺服器端 canonical URL 的兜底值       |
-| `FEISHU_APP_ID`                                                         | Yes      | 飛書應用憑證                          |
-| `FEISHU_APP_SECRET`                                                     | Yes      | 飛書應用憑證                          |
-| `FEISHU_SPACE_ID`                                                       | Yes      | 目標飛書知識庫 space                  |
-| `BLOB_READ_WRITE_TOKEN`                                                 | Optional | 在生產環境啟用 Vercel Blob            |
-| `CRON_SECRET`                                                           | Optional | 保護定時同步端點                      |
-| `NEXT_PUBLIC_FIREBASE_*`                                                | Optional | 啟用 guestbook 與 chat widget 功能    |
-| `FIREBASE_ADMIN_*`                                                      | Optional | 啟用 guestbook API 層與服務端驗證     |
-| `GUESTBOOK_ADMIN_UIDS`                                                  | Optional | 允許在留言板頁面執行隱藏/刪除的 UID   |
-| `IMAGE_REMOTE_HOSTS`                                                    | Optional | 額外允許的遠端圖片 host 清單          |
-| `CONTACT_FORM_API_KEY`                                                  | Optional | 聯絡表單送信金鑰                      |
-| `DEVTO_KEY`                                                             | Optional | dev.to 讀取 API 金鑰                  |
-| `GITHUB_READ_USER_TOKEN_PERSONAL`                                       | Optional | GitHub GraphQL 讀取 Token             |
-| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Optional | Spotify now playing 與裝置資料        |
-| `WAKATIME_ACCESS_TOKEN`                                                 | Optional | WakaTime OAuth token                  |
-| `MINIMAX_SYSTEM_PROMPT`                                                 | Optional | Command Palette AI 的系統提示詞       |
+| 變數                                                                    | 必填       | 用途                                  |
+| ----------------------------------------------------------------------- | ---------- | ------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                  | Yes        | SEO、sitemap 與公開鏈接使用的站點 URL |
+| `SITE_URL`                                                              | Yes        | 伺服器端 canonical URL 的兜底值       |
+| `FEISHU_APP_ID`                                                         | 飛書同步時 | 飛書應用憑證                          |
+| `FEISHU_APP_SECRET`                                                     | 飛書同步時 | 飛書應用憑證                          |
+| `FEISHU_SPACE_ID`                                                       | 飛書同步時 | 目標飛書知識庫 space                  |
+| `BLOB_READ_WRITE_TOKEN`                                                 | Optional   | 在生產環境啟用 Vercel Blob            |
+| `CRON_SECRET`                                                           | Optional   | 保護定時同步端點                      |
+| `NEXT_PUBLIC_FIREBASE_*`                                                | Optional   | 啟用 guestbook 與 chat widget 功能    |
+| `FIREBASE_ADMIN_*`                                                      | Optional   | 啟用 guestbook API 層與服務端驗證     |
+| `GUESTBOOK_ADMIN_UIDS`                                                  | Optional   | 允許在留言板頁面執行隱藏/刪除的 UID   |
+| `IMAGE_REMOTE_HOSTS`                                                    | Optional   | 額外允許的遠端圖片 host 清單          |
+| `CONTACT_FORM_API_KEY`                                                  | Optional   | 聯絡表單送信金鑰                      |
+| `DEVTO_KEY`                                                             | Optional   | dev.to 讀取 API 金鑰                  |
+| `GITHUB_READ_USER_TOKEN_PERSONAL`                                       | Optional   | GitHub GraphQL 讀取 Token             |
+| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Optional   | Spotify now playing 與裝置資料        |
+| `WAKATIME_ACCESS_TOKEN`                                                 | Optional   | WakaTime OAuth token                  |
+| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL`                | Optional   | 配置 AI 助手的金鑰、服務網址與模型    |
+| `MINIMAX_SYSTEM_PROMPT`                                                 | Optional   | Command Palette AI 的系統提示詞       |
 
 ### WakaTime 認證遷移
 
@@ -195,7 +207,7 @@ title: 飛書同步架構說明
 date: 2026-04-17
 tags: [Feishu, Next.js]
 summary: 這篇文章展示了如何把飛書知識庫同步為 Markdown，並由 Next.js 正常渲染。
-cover: https://example.com/cover.png
+hide: false
 featured: true
 draft: false
 ---
@@ -208,11 +220,11 @@ draft: false
 - `date`
 - `tags`
 - `summary`
-- `cover`
+- `hide`
 - `featured`
 - `draft`
 
-如果某些欄位缺失，同步管線會回退到文件中繼資料、編輯時間、自動摘要或第一張可用圖片。
+缺少標題或日期時採用來源文件的中繼資料。沒有 `summary` 時擷取正文摘要。封面使用飛書文件的封面，缺少時使用站內預設圖。
 
 ### 同步後會產出什麼
 
@@ -247,6 +259,8 @@ draft: false
 ```bash
 corepack pnpm lint
 corepack pnpm typecheck
+corepack pnpm check:go
+corepack pnpm check:business
 corepack pnpm test:smoke
 ```
 
@@ -257,16 +271,21 @@ corepack pnpm test:smoke
 - `corepack pnpm lint`
 - `corepack pnpm lint:fix`
 - `corepack pnpm typecheck`
+- `corepack pnpm check:go`
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-完整 CI 使用固定的 Quality、Build、Security 與 PR Gate。Quality 會執行 Rstest，沒有測試檔時允許通過。Build 會執行 `corepack pnpm test:smoke`，在暫存副本完成 production build／postbuild，並以本地 fixture 驗證閱讀、全文搜尋、永久 alias 與草稿可見性。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 會核對官方 archive 的 SHA-256。
+完整 CI 使用固定的 Quality、Build、Security 與 PR Gate。Quality 會執行 Rstest，沒有測試檔時允許通過。Build 會執行 `corepack pnpm test:smoke`，在暫存副本完成 production build／postbuild，並以本地 fixture 驗證閱讀、全文搜尋、舊網址、草稿與 19 條 API 的 HTTP 行為。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 會核對官方 archive 的 SHA-256。
 
 相依異動 PR 使用 `corepack pnpm audit:production` 阻擋 production high／critical，其餘每週掃描；漏洞與掃描服務失敗分別以 exit 1／2 回報。PR Gate 只有在三個必要工作都成功時才通過。
+
+Go 模組變更及每週掃描會執行 `corepack pnpm audit:go`，使用 govulncheck 檢查程式實際呼叫的套件。
 
 ## 部署
 
 ### Vercel
+
+`vercel.json` 將 `feishu-sync` 主題綁到 Go 消費者。託管環境使用部署的 OIDC 憑證。本機測試佇列時僅使用本機代理提供的 `VERCEL_QUEUE_BASE_URL` 和 `VERCEL_QUEUE_TOKEN`。
 
 飛書文件事件會先送到 webhook，再由 Vercel Queue 延遲觸發同步：
 
@@ -292,7 +311,7 @@ corepack pnpm test:smoke
 
 - [Rare UI](https://rareui.com/)：文章章節導航採用 Rail TOC；保留[獨立授權與署名](src/modules/blog/components/RARE_UI_LICENSE.md)。
 - [Feishu Open Platform](https://open.feishu.cn/)
-- [`feishu-docx`](https://www.npmjs.com/package/feishu-docx)
+- [`feishu-docx`](https://www.npmjs.com/package/feishu-docx) ([表情符號對照表授權](internal/docx/NOTICE))
 - [Next.js](https://nextjs.org/)
 - [Vercel](https://vercel.com/)
 

@@ -53,20 +53,20 @@
 ## 亮点
 
 - 以飞书知识库空间作为内容来源，通过官方 API 同步 Wiki / Docx 内容
-- 使用 `feishu-docx` 将 block JSON 转为 Markdown，并保留图片与附件下载能力
+- 由 Go 将飞书区块转为 Markdown，下载图片与附件并重写内链
 - 使用统一的 `Article` 模型供首页、博客列表和文章详情页复用
 - 支持 `zh-TW`、`zh-CN`、`en` 三语路由及对应的 canonical / alternate SEO 配置
 - 内建文章搜索、命令面板搜索与 `Cmd/Ctrl + K` 快捷入口
 - 站点包含首页、Dashboard、Projects、Blog、Learn、About、Contact、Guestbook、Playground
 - Guestbook / Chat Widget 可选配 Firebase Realtime Database
 - 支持本地文件存储与 Vercel Blob 两种资源后端
-- 通过 Vercel Cron 执行定时同步，避免前台请求时直连飞书
+- 飞书事件通过 Vercel Queues 触发同步，GitHub Actions 每 6 小时补跑一次
 
 ## 架构
 
 ```mermaid
 flowchart LR
-    A["Feishu Wiki / Docx"] --> B["Sync Script"]
+    A["Feishu Wiki / Docx"] --> B["Go sync"]
     B --> C["Markdown"]
     B --> D["Article JSON Index"]
     B --> E["Downloaded Assets"]
@@ -79,28 +79,38 @@ flowchart LR
 
 ## 技术栈
 
-| 层级                 | 技术                                        |
-| -------------------- | ------------------------------------------- |
-| Framework            | Next.js 16, React 19, TypeScript            |
-| Styling              | Tailwind CSS 4, Framer Motion, next-themes  |
-| Content              | Feishu Open API, `feishu-docx`, gray-matter |
-| Data Fetching        | SWR, Axios                                  |
-| Storage              | Local filesystem, Vercel Blob               |
-| Interactive Features | Firebase, command palette, JS playground    |
-| Quality Gates        | Oxlint, Prettier, TypeScript, Rstest        |
+| 层级                 | 技术                                       |
+| -------------------- | ------------------------------------------ |
+| Framework            | Next.js 16, React 19, TypeScript           |
+| Styling              | Tailwind CSS 4, Framer Motion, next-themes |
+| Backend              | Go 1.27.5, Next.js Go routes               |
+| Content              | Feishu Open API, Markdown, YAML            |
+| Data Fetching        | SWR, Axios                                 |
+| Storage              | Local filesystem, Vercel Blob              |
+| Interactive Features | Firebase, command palette, JS playground   |
+| Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
+
+页面沿用 Pages Router。19 条 API 使用 Next.js 的[实验性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 通过 `scripts/prepare-go.ts` 准备多语言页面信息、课程目录、文章契约与 Go 模块。
+
+[网站功能与发布规则](BUSINESS.md)
 
 ## 项目结构
 
 ```text
 .
-├── data/feishu-blog/           # 同步后的文章索引和文章 JSON
-├── public/feishu-assets/       # 下载后的封面图与文内资源
+├── cmd/feishu-sync/           # 飞书同步命令
+├── internal/                  # Go 业务逻辑与外部服务
+├── .cache/feishu-blog/        # 本地同步的索引与文章
+├── public/local-feishu-assets/# 本地下载的资源
+├── data/feishu-blog/          # 随仓库提供的文章数据
+├── public/feishu-assets/      # 随仓库提供的资源
 ├── scripts/                    # 同步与仓库工具脚本
 ├── src/
+│   ├── app/api/               # Go 路由，使用 experimental.goRoutes
 │   ├── common/                 # 共享配置、布局、hooks、stores、UI helpers
 │   ├── modules/                # 页面级功能模块
-│   ├── pages/                  # Next.js 路由与 API endpoints
-│   └── server/blog/            # 飞书同步、存储和仓储逻辑
+│   ├── pages/                 # Pages Router 页面
+│   └── server/blog/           # 预渲染与 ISR 读取文章
 ├── README.md
 ├── README.zh-CN.md
 └── README.en.md
@@ -110,10 +120,11 @@ flowchart LR
 
 ### 1. 安装依赖
 
-使用 Node.js 24 LTS（版本来源为 `.nvmrc`）与 pnpm 10.32.1；通过 Corepack 执行项目指定的 pnpm，避免使用 PATH 中其他版本。
+使用 Node.js 24（`.nvmrc`）、pnpm 12.31.0（`package.json`）与 Go 1.27.5（`go.mod`）。Corepack 会选用项目指定的 pnpm。
 
 ```bash
 corepack pnpm install --frozen-lockfile
+corepack pnpm check:go
 ```
 
 ### 2. 创建本地环境变量
@@ -122,7 +133,7 @@ corepack pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```
 
-至少需要配置以下飞书同步相关变量：
+只有同步飞书时需要填写 `FEISHU_*`。本地预览可以沿用仓库内的文章。
 
 ```bash
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
@@ -140,7 +151,7 @@ FEISHU_SPACE_ID=
 corepack pnpm feishu:sync
 ```
 
-如果本地没有飞书凭证，应用会回退到仓库里已经提交的示例数据。
+手动同步缺少凭证会报错。只想预览示例时可跳过这一步，`predev` 会用 `--optional` 安全跳过同步。
 
 ### 4. 启动开发服务器
 
@@ -152,25 +163,26 @@ corepack pnpm dev
 
 ## 环境变量
 
-| Variable                                                                | Required | Purpose                                |
-| ----------------------------------------------------------------------- | -------- | -------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                                  | Yes      | SEO、sitemap 与公开链接使用的站点 URL  |
-| `SITE_URL`                                                              | Yes      | 服务端 canonical URL 兜底值            |
-| `FEISHU_APP_ID`                                                         | Yes      | 飞书应用凭证                           |
-| `FEISHU_APP_SECRET`                                                     | Yes      | 飞书应用凭证                           |
-| `FEISHU_SPACE_ID`                                                       | Yes      | 目标飞书知识库 space                   |
-| `BLOB_READ_WRITE_TOKEN`                                                 | Optional | 在生产环境启用 Vercel Blob             |
-| `CRON_SECRET`                                                           | Optional | 保护定时同步接口                       |
-| `NEXT_PUBLIC_FIREBASE_*`                                                | Optional | 启用 guestbook 与 chat widget          |
-| `FIREBASE_ADMIN_*`                                                      | Optional | 启用 guestbook API 层与服务端校验      |
-| `GUESTBOOK_ADMIN_UIDS`                                                  | Optional | 允许在留言板页执行隐藏/删除的 UID 列表 |
-| `IMAGE_REMOTE_HOSTS`                                                    | Optional | 额外允许的远程图片 host 列表           |
-| `CONTACT_FORM_API_KEY`                                                  | Optional | 联系表单发送密钥                       |
-| `DEVTO_KEY`                                                             | Optional | dev.to 读取 API 密钥                   |
-| `GITHUB_READ_USER_TOKEN_PERSONAL`                                       | Optional | GitHub GraphQL 读取 Token              |
-| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Optional | Spotify now playing 与设备数据         |
-| `WAKATIME_ACCESS_TOKEN`                                                 | Optional | WakaTime OAuth token                   |
-| `MINIMAX_SYSTEM_PROMPT`                                                 | Optional | Command Palette AI 的系统提示词        |
+| Variable                                                                | Required   | Purpose                                |
+| ----------------------------------------------------------------------- | ---------- | -------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                  | Yes        | SEO、sitemap 与公开链接使用的站点 URL  |
+| `SITE_URL`                                                              | Yes        | 服务端 canonical URL 兜底值            |
+| `FEISHU_APP_ID`                                                         | 飞书同步时 | 飞书应用凭证                           |
+| `FEISHU_APP_SECRET`                                                     | 飞书同步时 | 飞书应用凭证                           |
+| `FEISHU_SPACE_ID`                                                       | 飞书同步时 | 目标飞书知识库 space                   |
+| `BLOB_READ_WRITE_TOKEN`                                                 | Optional   | 在生产环境启用 Vercel Blob             |
+| `CRON_SECRET`                                                           | Optional   | 保护定时同步接口                       |
+| `NEXT_PUBLIC_FIREBASE_*`                                                | Optional   | 启用 guestbook 与 chat widget          |
+| `FIREBASE_ADMIN_*`                                                      | Optional   | 启用 guestbook API 层与服务端校验      |
+| `GUESTBOOK_ADMIN_UIDS`                                                  | Optional   | 允许在留言板页执行隐藏/删除的 UID 列表 |
+| `IMAGE_REMOTE_HOSTS`                                                    | Optional   | 额外允许的远程图片 host 列表           |
+| `CONTACT_FORM_API_KEY`                                                  | Optional   | 联系表单发送密钥                       |
+| `DEVTO_KEY`                                                             | Optional   | dev.to 读取 API 密钥                   |
+| `GITHUB_READ_USER_TOKEN_PERSONAL`                                       | Optional   | GitHub GraphQL 读取 Token              |
+| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Optional   | Spotify now playing 与设备数据         |
+| `WAKATIME_ACCESS_TOKEN`                                                 | Optional   | WakaTime OAuth token                   |
+| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL`                | Optional   | 配置 AI 助手的密钥、服务地址与模型     |
+| `MINIMAX_SYSTEM_PROMPT`                                                 | Optional   | Command Palette AI 的系统提示词        |
 
 ### WakaTime 认证迁移
 
@@ -195,7 +207,7 @@ title: 飞书同步架构说明
 date: 2026-04-17
 tags: [Feishu, Next.js]
 summary: 这篇文章展示了如何把飞书知识库同步为 Markdown，并由 Next.js 正常渲染。
-cover: https://example.com/cover.png
+hide: false
 featured: true
 draft: false
 ---
@@ -208,11 +220,11 @@ draft: false
 - `date`
 - `tags`
 - `summary`
-- `cover`
+- `hide`
 - `featured`
 - `draft`
 
-如果某些字段缺失，同步管线会回退到文档元数据、编辑时间、自动摘要或首张可用图片。
+缺少标题或日期时采用源文档的元数据。没有 `summary` 时提取正文摘要。封面使用飞书文档的封面，缺少时使用站内默认图。
 
 ### 同步后会产出什么
 
@@ -247,6 +259,8 @@ draft: false
 ```bash
 corepack pnpm lint
 corepack pnpm typecheck
+corepack pnpm check:go
+corepack pnpm check:business
 corepack pnpm test:smoke
 ```
 
@@ -257,16 +271,21 @@ corepack pnpm test:smoke
 - `corepack pnpm lint`
 - `corepack pnpm lint:fix`
 - `corepack pnpm typecheck`
+- `corepack pnpm check:go`
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-完整 CI 使用固定的 Quality、Build、Security 与 PR Gate。Quality 会运行 Rstest，允许没有测试文件。Build 执行 `corepack pnpm test:smoke`，在临时副本完成 production build／postbuild，并用本地 fixture 验证阅读、全文搜索、永久 alias 和草稿可见性。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 会核对官方 archive 的 SHA-256。
+完整 CI 使用固定的 Quality、Build、Security 与 PR Gate。Quality 会运行 Rstest，允许没有测试文件。Build 执行 `corepack pnpm test:smoke`，在临时副本完成 production build／postbuild，并用本地 fixture 验证阅读、全文搜索、旧网址、草稿与 19 条 API 的 HTTP 行为。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 会核对官方 archive 的 SHA-256。
 
 依赖变更 PR 使用 `corepack pnpm audit:production` 阻挡 production high／critical，其余每周扫描；漏洞和扫描服务失败分别以 exit 1／2 报告。PR Gate 只有在三个必要工作全部成功时才通过。
+
+Go 模块变更及每周扫描会执行 `corepack pnpm audit:go`，使用 govulncheck 检查程序实际调用的软件包。
 
 ## 部署
 
 ### Vercel
+
+`vercel.json` 将 `feishu-sync` 主题绑定到 Go 消费者。托管环境使用部署的 OIDC 凭证。本地测试队列时仅使用本地代理提供的 `VERCEL_QUEUE_BASE_URL` 和 `VERCEL_QUEUE_TOKEN`。
 
 飞书文档事件会先发送到 webhook，再由 Vercel Queue 延迟触发同步：
 
@@ -291,7 +310,7 @@ corepack pnpm test:smoke
 ## 鸣谢
 
 - [Feishu Open Platform](https://open.feishu.cn/)
-- [`feishu-docx`](https://www.npmjs.com/package/feishu-docx)
+- [`feishu-docx`](https://www.npmjs.com/package/feishu-docx) ([表情符号对照表授权](internal/docx/NOTICE))
 - [Next.js](https://nextjs.org/)
 - [Vercel](https://vercel.com/)
 

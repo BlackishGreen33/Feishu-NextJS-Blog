@@ -6,12 +6,13 @@
 
 - 這是一個以 **Feishu/飛書知識庫同步內容** 為主線的 Next.js 個人網站與部落格專案。
 - 內容流程是：**飛書文檔 -> Markdown / JSON 索引 / 資產 -> Next.js 頁面渲染**。
-- 專案目前使用 **Next.js Pages Router**，除非任務明確要求，**不要自行遷移到 App Router**。
+- 網頁保留 **Next.js Pages Router**。`src/app/api` 僅放 Next.js 原生 Go 路由（`experimental.goRoutes`），使用 Turbopack 建置。
 
 ## 技術棧與運行前提
 
 - Node.js：本機與 CI 使用 **Node 24 LTS**，版本來源為 `.nvmrc`
-- 套件管理：`pnpm@10.32.1`
+- 套件管理：`pnpm@12.31.0`（`package.json`）
+- Go：`go.mod` 指定 1.27.5。`predev`、`prebuild`、`prefeishu:sync` 和 `check:go` 會執行 `scripts/prepare-go.ts`，產生內嵌資料並下載模組
 - 透過 `corepack pnpm` 執行命令，避免 PATH 中其他 pnpm 版本忽略本專案的 overrides
 - 前端：Next.js 16、React 19、TypeScript、Tailwind CSS
 - 資料/服務：SWR、Firebase、Vercel Blob、Feishu Open API
@@ -22,24 +23,25 @@
 ## 目錄約定
 
 - `src/pages`
-  - 頁面路由與 API Route 入口
-  - 這層應保持薄，主要負責組裝與轉發
+  - 網頁、靜態生成、SSR 與 ISR
+- `src/app/api`
+  - `route.go` 宣告 HTTP 方法，將請求交給 `internal` 的業務套件
+- `internal`
+  - `feishu` 讀來源，`docx` 轉換內容，`publish` 發布文章與資產，`blog` 讀寫索引並執行搜尋，`trigger` 處理 webhook、排程與佇列
+  - `firebase` 負責資料庫存取、作品與瀏覽量，`guestbook` 負責留言，`ai` 建立站內上下文並串接 MiniMax，`learn` 查課程，`services` 處理其他外部整合
 - `src/modules`
   - 頁面級 / 功能級 UI 組裝
   - 新的頁面邏輯優先放這裡，不要把大量 JSX 直接堆在 `src/pages`
 - `src/common`
   - 共用元件、hooks、config、types、libs、styles、store
 - `src/server/blog`
-  - 飛書同步、文章索引、存儲適配、cron 授權、blog 工具函數
-  - 涉及 blog 同步或讀取邏輯時，優先改這裡
+  - Pages Router 讀取已同步內容、判定文章身分與舊網址，避免建置時依賴執行中的 API
 - `src/services`
-  - 對外部服務的封裝，例如 contact、chat、GitHub、Spotify 等
+  - 瀏覽器端 API 呼叫與 Dashboard 預先渲染使用的 GitHub 讀取
 - `scripts/feishu-sync.ts`
-  - 飛書同步 CLI 入口
-- `data/feishu-blog`
-  - 本地同步後的文章索引與文章 JSON
-- `public/feishu-assets`
-  - 本地同步後落盤的資產
+  - 載入 Next.js 環境變數並啟動 `cmd/feishu-sync`
+- `data/feishu-blog`、`public/feishu-assets`
+  - 隨倉庫提供的文章與資產。本機同步寫入 `.cache/feishu-blog` 與 `public/local-feishu-assets`
 - Firebase 相關資料
   - 目前作品資料與 views 類持久化資料都走 Firebase Realtime Database
 
@@ -47,14 +49,10 @@
 
 - 優先做**小而準確**的修改，避免無關重構。
 - 保持既有 Pages Router 結構，不要順手重寫整個路由層。
-- API handler 盡量保持薄；資料讀寫、同步與規則邏輯應下沉到 `src/server/**` 或 `src/services/**`。
+- Go handler 保持精簡，資料讀寫與業務規則放在 `internal` 對應套件。
 - Blog 相關修改要維持 `src/common/types/blog.ts` 中 `Article` / `ArticleSummary` / `ArticleIndex` 的契約一致。
-- 不要讓前端頁面直接依賴飛書 API。飛書內容應透過：
-  - `corepack pnpm feishu:sync`
-  - `corepack pnpm dev` 的 `predev`
-  - `/api/cron/feishu-sync`
-    這三條路徑進入系統。
-- `syncFeishuArticles({ optional: true })` 的「缺憑證時安全跳過」行為必須保留。
+- 前端只讀已發布的內容。手動 CLI、開發前置流程、排程與佇列都透過 `internal/publish.Sync` 同步飛書。
+- `predev` 使用 `--optional`，缺少飛書憑證時跳過同步。手動同步未帶此旗標時應回報缺少的設定。
 - 本地沒有飛書憑證時，專案應能繼續使用 repo 內的示例 / 已同步資料運作；不要破壞這個 fallback。
 - `data/feishu-blog/**` 與 `public/feishu-assets/**` 屬於同步輸出。除非任務明確要求更新 fixture 或同步結果，否則不要手動改這些檔案。
 - 需要持久化的網站資料優先沿用 Firebase Realtime Database 既有配置，不要再引入 Prisma 或新的 SQL schema。
@@ -82,6 +80,8 @@
 - 手動同步飛書：`corepack pnpm feishu:sync`
 - Oxlint（含 TypeScript 型別規則）：`corepack pnpm lint`
 - 型別檢查：`corepack pnpm typecheck`
+- Go 驗證：`corepack pnpm check:go`，格式使用 `gofmt`
+- 業務知識索引：`corepack pnpm check:business`
 - 測試：`corepack pnpm test`
 - 建置：`corepack pnpm build`
 - 格式化：`corepack pnpm format`
@@ -100,16 +100,16 @@
 ## CI 與提交規則
 
 - GitHub Actions 的 Quality 執行以下檢查
+  - `corepack pnpm check:go` 與 `gofmt`
   - `corepack pnpm lint`
   - `corepack pnpm typecheck`
   - `corepack pnpm test`
   - `corepack pnpm format:check`
   - `corepack pnpm check:business`
   - `corepack pnpm check:workflows`（actionlint 1.7.12 須在 PATH，CI 以官方 archive SHA-256 核對後安裝）
-- Build job 使用 `corepack pnpm test:smoke`：複製建置輸入與依賴至系統暫存目錄、排除正式憑證，執行完整 production build／postbuild 與閱讀、全文搜尋、locale alias／草稿 HTTP 檢查，結束後清理。
-- Security 在相依異動 PR 執行 `corepack pnpm audit:production`，其餘 production tree 每週掃描。exit 1 表示 high／critical，exit 2 表示掃描服務／工具失敗；兩者都阻擋對應檢查，不能忽略未知結果。
+- Build job 使用 `corepack pnpm test:smoke`：複製建置輸入與依賴至系統暫存目錄、排除正式憑證，執行完整 production build／postbuild 與閱讀、全文搜尋、locale alias、草稿及 19 條 Go API 的 HTTP 檢查，結束後清理。
+- Security 在依賴變更時執行 `corepack pnpm audit:production`，並在 Go 模組變更時執行 `corepack pnpm audit:go`。每週重查兩者。JavaScript 稽核的 exit 1 表示 high／critical，exit 2 表示掃描服務或工具失敗。
 - PR Gate 必須確認 Quality、Build、Security 全部成功；必要工作 cancelled／skipped 也失敗。
-- 新的 workflow 與 main 保護只在安全基線完成後啟用；本機準備完成不等於已執行遠端 CI 或更動 branch protection。
 - 業務規則由根 `BUSINESS.md` 逐層索引；規則變動須更新對應 owner，未影響規則時在 PR 說明理由。結構檢查不替代語義審查。
 - Husky `pre-commit` 會執行 `corepack pnpm lint-staged`
 - Husky `commit-msg` 會執行 `node scripts/validate-commit-msg.js`
@@ -130,6 +130,6 @@
 ## 變更建議
 
 - 新增頁面時，優先複用 `src/modules` 與 `src/common/components` 既有模式。
-- 新增 blog 功能時，先看 `src/server/blog/repository.ts`、`src/server/blog/sync.ts`、`src/server/blog/storage.ts`。
+- 修改 blog 時先區分同步、搜尋與網頁讀取，分別由 `internal/publish/sync.go`、`internal/blog/search.go`、`src/server/blog/repository.ts` 切入。
 - 新增 API 時，盡量對齊既有錯誤處理與快取策略，不要讓單一 API 的風格與其他路由差太多。
 - 若任務只是文件、文案或設定小改，避免順手清理與任務無關的檔案。

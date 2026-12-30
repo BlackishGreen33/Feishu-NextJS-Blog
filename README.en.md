@@ -53,7 +53,7 @@ This repository exists to show a more production-oriented approach: keep Feishu 
 ## Highlight
 
 - Uses a Feishu knowledge base space as the content source through official APIs
-- Converts Feishu block JSON into Markdown with `feishu-docx`
+- Renders Feishu blocks as Markdown in Go and rewrites internal links
 - Downloads images and attachments, then rewrites them into site-renderable assets
 - Uses one normalized `Article` model across the homepage, blog list and article detail pages
 - Supports `zh-TW`, `zh-CN`, and `en` locales with canonical and alternate SEO setup
@@ -61,13 +61,13 @@ This repository exists to show a more production-oriented approach: keep Feishu 
 - Ships with Home, Dashboard, Projects, Blog, Learn, About, Contact, Guestbook, and Playground pages
 - Supports optional Firebase-powered guestbook and chat widget flows
 - Switches between local filesystem storage and Vercel Blob
-- Runs scheduled sync jobs through Vercel Cron instead of querying Feishu directly at request time
+- Processes Feishu events through Vercel Queues and reconciles content every six hours through GitHub Actions
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A["Feishu Wiki / Docx"] --> B["Sync Script"]
+    A["Feishu Wiki / Docx"] --> B["Go sync"]
     B --> C["Markdown"]
     B --> D["Article JSON Index"]
     B --> E["Downloaded Assets"]
@@ -80,28 +80,38 @@ flowchart LR
 
 ## Tech Stack
 
-| Layer                | Stack                                       |
-| -------------------- | ------------------------------------------- |
-| Framework            | Next.js 16, React 19, TypeScript            |
-| Styling              | Tailwind CSS 4, Framer Motion, next-themes  |
-| Content              | Feishu Open API, `feishu-docx`, gray-matter |
-| Data Fetching        | SWR, Axios                                  |
-| Storage              | Local filesystem, Vercel Blob               |
-| Interactive Features | Firebase, command palette, JS playground    |
-| Quality Gates        | Oxlint, Prettier, TypeScript, Rstest        |
+| Layer                | Stack                                      |
+| -------------------- | ------------------------------------------ |
+| Framework            | Next.js 16, React 19, TypeScript           |
+| Styling              | Tailwind CSS 4, Framer Motion, next-themes |
+| Backend              | Go 1.27.5, Next.js Go routes               |
+| Content              | Feishu Open API, Markdown, YAML            |
+| Data Fetching        | SWR, Axios                                 |
+| Storage              | Local filesystem, Vercel Blob              |
+| Interactive Features | Firebase, command palette, JS playground   |
+| Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
+
+Pages use the Pages Router. All 19 API routes use [experimental Go handlers in Next.js](https://nextjs.org/blog/native-languages-in-nextjs). The `predev`, `prebuild` and `check:go` scripts run `scripts/prepare-go.ts` to prepare localized site data, the lesson catalog, article schemas and Go modules.
+
+[Site features and publishing rules](BUSINESS.md)
 
 ## Project Layout
 
 ```text
 .
-├── data/feishu-blog/           # synced article index and generated article JSON
-├── public/feishu-assets/       # downloaded covers and article assets
+├── cmd/feishu-sync/           # Feishu sync command
+├── internal/                  # Go business logic and integrations
+├── .cache/feishu-blog/        # locally synced articles and indexes
+├── public/local-feishu-assets/# locally downloaded assets
+├── data/feishu-blog/          # seed articles and indexes
+├── public/feishu-assets/      # seed assets
 ├── scripts/                    # sync and repository utilities
 ├── src/
+│   ├── app/api/               # Go handlers using experimental.goRoutes
 │   ├── common/                 # shared config, layout, hooks, stores and helpers
 │   ├── modules/                # page-level feature modules
-│   ├── pages/                  # Next.js routes and API endpoints
-│   └── server/blog/            # Feishu sync, storage and repository logic
+│   ├── pages/                 # Pages Router pages
+│   └── server/blog/           # article reads for pre-rendering and ISR
 ├── README.md
 ├── README.zh-CN.md
 └── README.en.md
@@ -111,10 +121,11 @@ flowchart LR
 
 ### 1. Install dependencies
 
-Use Node.js 24 LTS (see `.nvmrc`) and pnpm 10.32.1. Run commands through Corepack to select the project version instead of another pnpm on PATH.
+Use Node.js 24 (`.nvmrc`), pnpm 12.31.0 (`package.json`), and Go 1.27.5 (`go.mod`). Corepack selects the pinned pnpm version.
 
 ```bash
 corepack pnpm install --frozen-lockfile
+corepack pnpm check:go
 ```
 
 ### 2. Create local environment variables
@@ -123,7 +134,7 @@ corepack pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```
 
-At minimum, configure these Feishu sync variables:
+Only Feishu sync requires `FEISHU_*` credentials. Local previews can use the bundled articles.
 
 ```bash
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
@@ -141,7 +152,7 @@ FEISHU_SPACE_ID=
 corepack pnpm feishu:sync
 ```
 
-If Feishu credentials are missing, the app falls back to the example data already committed in the repository.
+Manual sync fails without credentials. Skip this step to preview the bundled articles. The `predev` script passes `--optional` to skip sync when credentials are missing.
 
 ### 4. Start the development server
 
@@ -153,25 +164,26 @@ When Feishu credentials are configured, `predev` attempts one sync before the ap
 
 ## Environment Variables
 
-| Variable                                                                | Required | Purpose                                                      |
-| ----------------------------------------------------------------------- | -------- | ------------------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL`                                                  | Yes      | Public site URL used by SEO, sitemap and links               |
-| `SITE_URL`                                                              | Yes      | Server-side canonical URL fallback                           |
-| `FEISHU_APP_ID`                                                         | Yes      | Feishu app credential                                        |
-| `FEISHU_APP_SECRET`                                                     | Yes      | Feishu app credential                                        |
-| `FEISHU_SPACE_ID`                                                       | Yes      | Target Feishu knowledge base space                           |
-| `BLOB_READ_WRITE_TOKEN`                                                 | Optional | Enable Vercel Blob in production                             |
-| `CRON_SECRET`                                                           | Optional | Protect the cron sync endpoint                               |
-| `NEXT_PUBLIC_FIREBASE_*`                                                | Optional | Enable guestbook and chat widget flows                       |
-| `FIREBASE_ADMIN_*`                                                      | Optional | Enable the guestbook API layer and server-side verification  |
-| `GUESTBOOK_ADMIN_UIDS`                                                  | Optional | UID allowlist for hide/delete controls on the guestbook page |
-| `IMAGE_REMOTE_HOSTS`                                                    | Optional | Extra remote image hosts to allow                            |
-| `CONTACT_FORM_API_KEY`                                                  | Optional | Contact form delivery key                                    |
-| `DEVTO_KEY`                                                             | Optional | dev.to read API key                                          |
-| `GITHUB_READ_USER_TOKEN_PERSONAL`                                       | Optional | GitHub GraphQL read token                                    |
-| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Optional | Spotify now playing and device data                          |
-| `WAKATIME_ACCESS_TOKEN`                                                 | Optional | WakaTime OAuth access token (`read_stats`)                   |
-| `MINIMAX_SYSTEM_PROMPT`                                                 | Optional | System prompt override for Command Palette AI                |
+| Variable                                                                | Required  | Purpose                                                      |
+| ----------------------------------------------------------------------- | --------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`                                                  | Yes       | Public site URL used by SEO, sitemap and links               |
+| `SITE_URL`                                                              | Yes       | Server-side canonical URL fallback                           |
+| `FEISHU_APP_ID`                                                         | Sync only | Feishu app credential                                        |
+| `FEISHU_APP_SECRET`                                                     | Sync only | Feishu app credential                                        |
+| `FEISHU_SPACE_ID`                                                       | Sync only | Target Feishu knowledge base space                           |
+| `BLOB_READ_WRITE_TOKEN`                                                 | Optional  | Enable Vercel Blob in production                             |
+| `CRON_SECRET`                                                           | Optional  | Protect the cron sync endpoint                               |
+| `NEXT_PUBLIC_FIREBASE_*`                                                | Optional  | Enable guestbook and chat widget flows                       |
+| `FIREBASE_ADMIN_*`                                                      | Optional  | Enable the guestbook API layer and server-side verification  |
+| `GUESTBOOK_ADMIN_UIDS`                                                  | Optional  | UID allowlist for hide/delete controls on the guestbook page |
+| `IMAGE_REMOTE_HOSTS`                                                    | Optional  | Extra remote image hosts to allow                            |
+| `CONTACT_FORM_API_KEY`                                                  | Optional  | Contact form delivery key                                    |
+| `DEVTO_KEY`                                                             | Optional  | dev.to read API key                                          |
+| `GITHUB_READ_USER_TOKEN_PERSONAL`                                       | Optional  | GitHub GraphQL read token                                    |
+| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Optional  | Spotify now playing and device data                          |
+| `WAKATIME_ACCESS_TOKEN`                                                 | Optional  | WakaTime OAuth access token (`read_stats`)                   |
+| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL`                | Optional  | AI assistant key, endpoint and model                         |
+| `MINIMAX_SYSTEM_PROMPT`                                                 | Optional  | System prompt override for Command Palette AI                |
 
 ### WakaTime Authentication Migration
 
@@ -196,7 +208,7 @@ title: Feishu Sync Architecture
 date: 2026-04-17
 tags: [Feishu, Next.js]
 summary: This article shows how to sync a Feishu knowledge base into Markdown and render it cleanly with Next.js.
-cover: https://example.com/cover.png
+hide: false
 featured: true
 draft: false
 ---
@@ -209,11 +221,11 @@ draft: false
 - `date`
 - `tags`
 - `summary`
-- `cover`
+- `hide`
 - `featured`
 - `draft`
 
-When a field is missing, the sync pipeline falls back to document metadata, edit time, generated summary, or the first usable image.
+Missing titles and dates use document metadata. A missing `summary` uses a body excerpt. Covers come from the Feishu document or the default site image.
 
 ### What the sync step produces
 
@@ -248,6 +260,8 @@ Run these checks before shipping changes:
 ```bash
 corepack pnpm lint
 corepack pnpm typecheck
+corepack pnpm check:go
+corepack pnpm check:business
 corepack pnpm test:smoke
 ```
 
@@ -258,16 +272,21 @@ Useful scripts:
 - `corepack pnpm lint`
 - `corepack pnpm lint:fix`
 - `corepack pnpm typecheck`
+- `corepack pnpm check:go`
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-CI uses fixed Quality, Build, Security and PR Gate checks. Quality runs Rstest and accepts an empty test suite. Build runs `corepack pnpm test:smoke`: an isolated temporary copy completes the production build and postbuild, then checks reading, body search, permanent aliases and draft visibility over HTTP. `corepack pnpm check:workflows` requires actionlint 1.7.12 on PATH; CI verifies the official archive with SHA-256.
+CI uses fixed Quality, Build, Security and PR Gate checks. Quality runs Rstest and accepts an empty test suite. Build runs `corepack pnpm test:smoke`: an isolated temporary copy completes the production build and postbuild, then checks reading, body search, permanent aliases, draft visibility and the 19 API routes over HTTP. `corepack pnpm check:workflows` requires actionlint 1.7.12 on PATH; CI verifies the official archive with SHA-256.
 
 Dependency changes run `corepack pnpm audit:production` and block production high/critical findings; a weekly workflow scans the remaining production tree. Vulnerabilities and audit service/tool failures use exit codes 1 and 2 respectively. PR Gate only passes when all three required jobs succeed.
+
+CI runs `corepack pnpm audit:go` on Go module changes and weekly. It uses govulncheck to check the code paths that call affected packages.
 
 ## Deployment
 
 ### Vercel
+
+`vercel.json` binds the `feishu-sync` topic to the Go consumer. Hosted functions use deployment OIDC. Local queue tests use `VERCEL_QUEUE_BASE_URL` and `VERCEL_QUEUE_TOKEN` from a loopback broker.
 
 Feishu document events are delivered to a webhook and then delayed through Vercel Queue:
 
@@ -292,7 +311,7 @@ Recommended production configuration:
 ## Acknowledgements
 
 - [Feishu Open Platform](https://open.feishu.cn/)
-- [`feishu-docx`](https://www.npmjs.com/package/feishu-docx)
+- [`feishu-docx`](https://www.npmjs.com/package/feishu-docx) ([emoji mapping license](internal/docx/NOTICE))
 - [Next.js](https://nextjs.org/)
 - [Vercel](https://vercel.com/)
 
