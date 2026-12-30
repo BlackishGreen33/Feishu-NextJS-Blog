@@ -21,4 +21,7 @@ require (
 	golang.org/x/net v0.65.0 // indirect
 )
 
-ignore "./src/app/api/guestbook/messages/[id]"
+ignore (
+	"./src/app/api/guestbook/messages/[id]"
+	./output
+)
