@@ -5,6 +5,7 @@ import { GITHUB_ACCOUNTS } from '@/common/constant/github';
 import { githubGraphqlSchema } from '@/common/schemas/dashboard';
 import { getServerEnv } from '@/server/env';
 
+const GITHUB_TIMEOUT_MS = 15_000;
 const GITHUB_USER_ENDPOINT = 'https://api.github.com/graphql';
 
 const GITHUB_USER_QUERY = `query($username: String!) {
@@ -58,6 +59,7 @@ const parseContributionCount = (tooltip: string) => {
 const parsePublicGithubContributions = async (username: string) => {
   const response = await axios.get<unknown>(
     PUBLIC_GITHUB_CONTRIBUTIONS_ENDPOINT(username),
+    { signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS) },
   );
   const html = z.string().parse(response.data);
 
@@ -183,6 +185,7 @@ export const fetchGithubData = async (
         },
       },
       {
+        signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
         headers: {
           Authorization: `bearer ${token}`,
         },
