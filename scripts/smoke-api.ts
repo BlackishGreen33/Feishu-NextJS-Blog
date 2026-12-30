@@ -42,6 +42,17 @@ export const checkGoApis = async (
     assert.equal(result.status, expected, method + ' ' + route);
     return result;
   };
+  await checkApi('missing-endpoint', 404);
+  await checkApi('blog', 405, 'POST');
+  await checkApi('contact', 405);
+  for (const [route, allow] of [
+    ['blog', 'GET, HEAD, OPTIONS'],
+    ['contact', 'OPTIONS, POST'],
+    ['views', 'GET, HEAD, OPTIONS, POST'],
+  ] as const) {
+    const options = await checkApi(route, 204, 'OPTIONS');
+    assert.equal(options.headers.get('allow'), allow);
+  }
   const list = await checkApi('blog?featured=true&per_page=1&page=2', 200);
   const featured = articleListResponseSchema.parse(
     (await list.json()) as unknown,

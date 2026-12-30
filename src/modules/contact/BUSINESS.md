@@ -6,7 +6,7 @@
 - CONTACT_FORM_API_KEY 僅在送出功能使用，缺設定沿用 HTTP 500／`Something went wrong!` 失敗體驗，不阻擋建置。只轉送三欄，`access_key` 永遠由伺服器提供，客戶端不能覆寫。
 - Web3Forms 成功回應實際消費 message；外部 exception／異型 message 走相同 500。保留原 API 的 HTTP 200→前端成功判斷，沒有藉治理改寫為 provider success 旗標政策。
 - 送出中顯示進度文字；成功提示並清空，失敗提示且保留文字。缺預約網址時顯示空狀態；沒有新增寄信服務或變更排程。
-- [API](../../app/api/contact/route.go)、[Web3Forms 轉送](../../../internal/services/contact.go)、[schema](../../common/schemas/contact.ts)。
+- [API](../../app/api/%5Bservice%5D/route.go)、[Web3Forms 轉送](../../../internal/services/contact.go)、[schema](../../common/schemas/contact.ts)。
 
 ## 歷史判斷與理由
 

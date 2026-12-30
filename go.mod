@@ -22,6 +22,7 @@ require (
 )
 
 ignore (
+	"./src/app/api/[service]"
 	"./src/app/api/guestbook/messages/[id]"
 	./output
 )

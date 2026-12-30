@@ -25,7 +25,8 @@
 - `src/pages`
   - 網頁、靜態生成、SSR 與 ISR
 - `src/app/api`
-  - `route.go` 宣告 HTTP 方法，將請求交給 `internal` 的業務套件
+  - `route.go` 宣告 HTTP 方法。單段公開 API 的入口在 `[service]/route.go`，由 `internal/api/public.go` 的 `endpoints` 決定允許的方法與處理函式。聊天、留言板、webhook、佇列及排程有獨立入口。
+  - Vercel 會為每個 Go 入口建立函式。新增入口前核對方案上限。Go 模組掃描略過帶方括號的路由目錄，由 `test:smoke` 透過 Next.js 編譯並驗收這些路由。
 - `internal`
   - `feishu` 讀來源，`docx` 轉換內容，`publish` 發布文章與資產，`blog` 讀寫索引並執行搜尋，`trigger` 處理 webhook、排程與佇列
   - `firebase` 負責資料庫存取、作品與瀏覽量，`guestbook` 負責留言，`ai` 建立站內上下文並串接 MiniMax，`learn` 查課程，`services` 處理其他外部整合
