@@ -23,7 +23,7 @@ const remoteImageHosts = [
 const nextConfig = {
   reactStrictMode: true,
   experimental: { goRoutes: true },
-  transpilePackages: ['eventsource-parser'],
+  transpilePackages: ['eventsource-parser', 'react-syntax-highlighter'],
   i18n: {
     locales: ['zh-TW', 'zh-CN', 'en'],
     defaultLocale: 'zh-TW',
