@@ -5,8 +5,11 @@
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "error"
   },
-  "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import"],
-  "jsPlugins": ["eslint-plugin-simple-import-sort"],
+  "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import", "unicorn"],
+  "jsPlugins": [
+    "eslint-plugin-simple-import-sort",
+    "./scripts/oxlint-boundaries.mjs"
+  ],
   "ignorePatterns": [
     ".impeccable/**",
     ".scratch/**",
@@ -113,11 +116,15 @@
   },
   "overrides": [
     {
+      "files": ["src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      "rules": {
+        "unicorn/filename-case": "error",
+        "blog/import-boundaries": "error"
+      }
+    },
+    {
       "files": ["src/**/*.{js,jsx,ts,tsx}", "scripts/**/*.{js,mjs,ts}"],
-      "excludeFiles": [
-        "**/*.d.ts",
-        "src/common/constant/{clients,colors,devices,github,learn,stacks}.{ts,tsx}"
-      ],
+      "excludeFiles": ["**/*.d.ts"],
       "rules": {
         "max-lines": [
           "error",

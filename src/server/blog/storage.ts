@@ -2,8 +2,9 @@ import { BlobNotFoundError, head } from '@vercel/blob';
 import fs from 'fs/promises';
 import path from 'path';
 
-import { articleIndexSchema, articleSchema } from '@/common/schemas/blog';
-import { getServerEnv } from '@/server/env';
+import { articleIndexSchema, articleSchema } from '@/common/contracts/blog';
+
+import { getServerEnv } from '../env';
 
 const SEEDED_DATA_DIR = path.join(process.cwd(), 'data', 'feishu-blog');
 const LOCAL_CACHE_DATA_DIR = path.join(process.cwd(), '.cache', 'feishu-blog');
@@ -109,7 +110,7 @@ const readBlobJson = async <T>(
   }
 };
 
-// Pages Router renders articles at build time and during ISR, without a running API server.
+// App Router renders articles at build time and during ISR, without a running API server.
 const readArtifact = async <T>(name: string, parse: (value: unknown) => T) => {
   const { isVercel, blobReadWriteToken } = getServerEnv();
   if (isVercel && blobReadWriteToken) {

@@ -1,6 +1,7 @@
-import { getPublicEnv } from '@/common/config/env';
 import { useI18n } from '@/i18n';
-import { getMessages } from '@/i18n';
+import { getMessages } from '@/i18n/messages';
+
+import { getPublicEnv } from './env';
 
 export const SITE_URL = getPublicEnv().siteUrl || 'http://localhost:3000';
 export const SITE_PROFILE_HANDLE = '@BlackishGreen33';

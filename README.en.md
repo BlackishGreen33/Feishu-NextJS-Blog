@@ -71,7 +71,7 @@ flowchart LR
     B --> C["Markdown"]
     B --> D["Article JSON Index"]
     B --> E["Downloaded Assets"]
-    C --> F["Next.js Pages Router"]
+    C --> F["Next.js App Router"]
     D --> F
     E --> F
     E --> G["Local Filesystem or Vercel Blob"]
@@ -91,7 +91,7 @@ flowchart LR
 | Interactive Features | Firebase, command palette, JS playground   |
 | Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
 
-Pages use the Pages Router. All 18 API routes use [experimental Go handlers in Next.js](https://nextjs.org/blog/native-languages-in-nextjs). The `predev`, `prebuild` and `check:go` scripts run `scripts/prepare-go.ts` to prepare localized site data, the lesson catalog, article schemas and Go modules.
+The App Router serves Traditional Chinese at unprefixed URLs, Simplified Chinese under `/zh-CN` and English under `/en`. All 18 API routes use [experimental Go handlers in Next.js](https://nextjs.org/blog/native-languages-in-nextjs). The `predev`, `prebuild` and `check:go` scripts run `scripts/prepare-go.ts` to prepare localized site data, the lesson catalog, article schemas and Go modules.
 
 [Site features and publishing rules](BUSINESS.md)
 
@@ -107,11 +107,14 @@ Pages use the Pages Router. All 18 API routes use [experimental Go handlers in N
 ├── public/feishu-assets/      # seed assets
 ├── scripts/                    # sync and repository utilities
 ├── src/
+│   ├── app/[locale]/          # shared layout and localized pages
 │   ├── app/api/               # Go handlers using experimental.goRoutes
-│   ├── common/                 # shared config, layout, hooks, stores and helpers
-│   ├── modules/                # page-level feature modules
-│   ├── pages/                 # Pages Router pages
-│   └── server/blog/           # article reads for pre-rendering and ISR
+│   ├── common/                # shared components, hooks, utilities, contracts and styles
+│   ├── features/              # UI, requests and state grouped by feature
+│   ├── i18n/                  # locales, messages and translation types
+│   ├── layouts/               # site layout and navigation
+│   ├── proxy.ts               # locale selection and URL rewrites
+│   └── server/                # data access for pre-rendering and SSR
 ├── README.md
 ├── README.zh-CN.md
 └── README.en.md

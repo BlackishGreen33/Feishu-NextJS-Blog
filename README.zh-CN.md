@@ -70,7 +70,7 @@ flowchart LR
     B --> C["Markdown"]
     B --> D["Article JSON Index"]
     B --> E["Downloaded Assets"]
-    C --> F["Next.js Pages Router"]
+    C --> F["Next.js App Router"]
     D --> F
     E --> F
     E --> G["Local Filesystem or Vercel Blob"]
@@ -90,7 +90,7 @@ flowchart LR
 | Interactive Features | Firebase, command palette, JS playground   |
 | Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
 
-页面沿用 Pages Router。18 条 API 使用 Next.js 的[实验性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 通过 `scripts/prepare-go.ts` 准备多语言页面信息、课程目录、文章契约与 Go 模块。
+页面使用 App Router，繁中网址不加前缀，简中与英文分别使用 `/zh-CN`、`/en`。18 条 API 使用 Next.js 的[实验性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 通过 `scripts/prepare-go.ts` 准备多语言页面信息、课程目录、文章契约与 Go 模块。
 
 [网站功能与发布规则](BUSINESS.md)
 
@@ -106,11 +106,14 @@ flowchart LR
 ├── public/feishu-assets/      # 随仓库提供的资源
 ├── scripts/                    # 同步与仓库工具脚本
 ├── src/
+│   ├── app/[locale]/          # 共享布局与多语言页面
 │   ├── app/api/               # Go 路由，使用 experimental.goRoutes
-│   ├── common/                 # 共享配置、布局、hooks、stores、UI helpers
-│   ├── modules/                # 页面级功能模块
-│   ├── pages/                 # Pages Router 页面
-│   └── server/blog/           # 预渲染与 ISR 读取文章
+│   ├── common/                # 共用组件、hooks、工具、数据契约与样式
+│   ├── features/              # 按功能组织界面、请求与状态
+│   ├── i18n/                  # 语言、文案与翻译类型
+│   ├── layouts/               # 网站布局与导航
+│   ├── proxy.ts               # 语言选择与网址重写
+│   └── server/                # 预渲染与 SSR 使用的数据读取
 ├── README.md
 ├── README.zh-CN.md
 └── README.en.md

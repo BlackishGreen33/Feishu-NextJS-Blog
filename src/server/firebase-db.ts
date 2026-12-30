@@ -1,7 +1,11 @@
 import { getPublicEnv } from '@/common/config/env';
-import { projectRecordSchema, projectSchema } from '@/common/schemas/projects';
-import { ProjectItemProps } from '@/common/types/projects';
-import { getFirebaseAdminDatabase } from '@/server/firebase-admin';
+import {
+  ProjectItemProps,
+  projectRecordSchema,
+  projectSchema,
+} from '@/common/contracts/projects';
+
+import { getFirebaseAdminDatabase } from './firebase-admin';
 
 const PROJECTS_PATH = 'projects';
 

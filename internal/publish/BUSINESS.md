@@ -20,7 +20,7 @@
 ## 失敗與清理邊界
 
 - [Client.request](../feishu/client.go) 遇到 429 或 2xx 業務錯誤含 `rate limit`、`too many requests` 時最多重試兩次。優先用正數 `Retry-After` 秒數，否則分別等 500、1000 毫秒。
-- [publication.prepare](sync.go) 對單篇來源檢查或轉換失敗保留已核對的舊版，沒有舊版則略過。清單中已消失的文件不走此分支。儲存讀取、契約驗證、媒體下載及文章寫入失敗會中止整輪。狀態契約見 [blogSyncStateSchema](../../src/server/blog/sync-state.ts)。
+- [publication.prepare](sync.go) 對單篇來源檢查或轉換失敗保留已核對的舊版，沒有舊版則略過。清單中已消失的文件不走此分支。儲存讀取、契約驗證、媒體下載及文章寫入失敗會中止整輪。狀態契約見 [blogSyncStateSchema](../../src/common/contracts/blog-sync.ts)。
 - [media、resolve、prune](assets.go) 依 token 共用媒體，下載時由 [Client.Download](../feishu/client.go) 提供原始位元組、內容類型與檔名資訊，每篇最多同時處理 4 個檔案。舊檔存在才重用。新一版任何文件仍引用的 token 或路徑都受保留，刪除失敗保留記錄供後續重試。
 
 ## 程式碼文字背景

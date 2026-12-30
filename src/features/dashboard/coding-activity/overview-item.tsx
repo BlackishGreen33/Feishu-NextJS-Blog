@@ -1,0 +1,15 @@
+import Card from '@/common/components/card';
+
+interface OverviewItemProps {
+  label: string;
+  value: string;
+}
+
+const OverviewItem = ({ label, value }: OverviewItemProps) => (
+  <Card className='flex flex-col space-y-1 rounded-xl border border-neutral-200 bg-neutral-100 px-4 py-3 sm:col-span-1 dark:border-neutral-900'>
+    <span className='text-sm dark:text-neutral-400'>{label}</span>
+    <span>{value || '-'}</span>
+  </Card>
+);
+
+export default OverviewItem;

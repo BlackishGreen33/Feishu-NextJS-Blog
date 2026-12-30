@@ -9,20 +9,20 @@
 | 本機或未設定 Blob 憑證              | 每個檔案先讀 `.cache/feishu-blog`，缺檔才讀 `data/feishu-blog`。隨倉庫附的 [index.json](../../../data/feishu-blog/index.json) 只列一篇 CSS 範例。Pages 依檔案修改時間與大小重用解析結果，Go 由 [Seed](../../../data/embed.go) 內嵌範例。 | [readArtifact、readJsonFile](storage.ts)、[Store.read](../../../internal/blog/storage.go) |
 | Vercel 且有 `BLOB_READ_WRITE_TOKEN` | 只讀公開 Blob 的 `feishu-blog/`。Pages 以 `head` 取得網址，資料與缺檔結果快取 60 秒。Go 透過 `Get` 讀取，公開儲存不接受 `cache=0`。                                                                                                      | [readBlobJson](storage.ts)、[StorageName、Store.read](../../../internal/blog/storage.go)  |
 
-- [articleIndexSchema、articleSchema、articleSearchIndexSchema](../../common/schemas/blog.ts) 接受額外欄位、可空的 `cover`，舊索引可缺 `redirects`。[z.toJSONSchema](../../../scripts/prepare-go.ts) 匯出相同契約供 Go [validate、Store.Read](../../../internal/blog/storage.go) 檢查。JSON 語法或欄位錯誤會拋錯，不能當作缺檔處理。
+- [articleIndexSchema、articleSchema、articleSearchIndexSchema](../../common/contracts/blog.ts) 接受額外欄位、可空的 `cover`，舊索引可缺 `redirects`。[z.toJSONSchema](../../../scripts/prepare-go.ts) 匯出相同契約供 Go [validate、Store.Read](../../../internal/blog/storage.go) 檢查。JSON 語法或欄位錯誤會拋錯，不能當作缺檔處理。
 - [getArticleIndex](repository.ts) 與 [Store.published](../../../internal/blog/search.go) 在找不到文章索引時報錯，均排除 `draft`。磁碟或 Blob 單獨留有文章檔，不足以讓文章公開。
 
 ## 詳情與永久轉址
 
-1. [getStaticPaths](../../pages/blog/%5Bslug%5D.tsx) 取公開 Slug，讀取失敗則先產生空路徑集合。未預建路徑在請求時阻塞生成。
-2. [getStaticProps](../../pages/blog/%5Bslug%5D.tsx) 先呼叫 [getArticleRedirectBySlug](repository.ts)。舊 Slug 不能是現行公開 Slug，目標須仍公開且 `sourceNodeToken` 等於別名所記錄的節點。成立時用 `encodeURIComponent` 編碼目標片段，再以 [getLocalePath](../../common/config/seo.ts) 保留語系，回永久 308。
-3. 沒有有效別名時，[getArticleBySlug](repository.ts) 先找索引，再核對內文的 `slug`、`sourceNodeToken` 和 `draft`。缺檔、草稿、身分不符或不合法的路徑片段均不顯示。有效路徑的文章、轉址及找不到文章的結果均設 `revalidate: 60`。
+1. [generateStaticParams](../../app/%5Blocale%5D/blog/%5Bslug%5D/page.tsx) 取公開 Slug，讀取失敗則先產生空路徑集合。[根版面的 generateStaticParams](../../app/%5Blocale%5D/layout.tsx) 提供三種語系，未預建的文章在請求時產生。
+2. [readArticle](../../app/%5Blocale%5D/blog/%5Bslug%5D/page.tsx) 先呼叫 [getArticleRedirectBySlug](repository.ts)。舊 Slug 不能是現行公開 Slug，目標須仍公開且 `sourceNodeToken` 等於別名所記錄的節點。成立時用 `encodeURIComponent` 編碼目標片段，再以 [getLocalePath](../../i18n/locales.ts) 保留語系，回永久 308。
+3. 沒有有效別名時，[getArticleBySlug](repository.ts) 先找索引，再核對內文的 `slug`、`sourceNodeToken` 和 `draft`。缺檔、草稿、身分不符或不合法的路徑片段均不顯示。有效路徑的文章、轉址及找不到文章的結果均設 `revalidate = 60`。
 
 ## 列表與搜尋
 
 - [List、list、Store.filter](../../../internal/blog/search.go) 先讀公開集合，依 [byDate](../../../internal/blog/article.go) 從新到舊排序。只在有搜尋詞時讀 `search-index.json`。搜尋索引缺檔、缺該篇、節點不符或該筆標為草稿時，改用公開索引內的標題、標籤與摘要比對，不讀正文。索引損壞仍報錯。
 - [score、excerpt](../../../internal/blog/search.go) 將關鍵詞轉小寫並按空白切分。每個詞都要命中，標題、標籤名稱、摘要、正文分別加 80、50、30、10 分，可跨欄累加。同分保留發布日期順序。`matchedExcerpt` 優先擷取正文，再取摘要，最多取 160 個 UTF-16 單位並在截斷處加 `...`。
-- [List](../../../internal/blog/search.go) 設 `s-maxage=60`、`stale-while-revalidate=300`。分頁、精選、網址狀態與討論串見[公開閱讀介面](../../modules/blog/BUSINESS.md)。
+- [List](../../../internal/blog/search.go) 設 `s-maxage=60`、`stale-while-revalidate=300`。分頁、精選、網址狀態與討論串見[公開閱讀介面](../../features/blog/BUSINESS.md)。
 
 ## 歷史判斷及理由
 

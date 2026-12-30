@@ -1,21 +1,21 @@
-import { useRouter } from 'next/router';
+'use client';
 
-import { DEFAULT_LOCALE, LOCALES, MESSAGES } from './messages';
-import type { AppLocale, Messages } from './messages/base';
+import { useParams, usePathname } from 'next/navigation';
 
-const isAppLocale = (value?: string): value is AppLocale =>
-  Boolean(value && LOCALES.some((locale) => locale === value));
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  normalizeLocale,
+  stripLocale,
+} from './locales';
+import { getMessages } from './messages';
 
-export const normalizeLocale = (value?: string): AppLocale =>
-  isAppLocale(value) ? value : DEFAULT_LOCALE;
-
-export const getMessages = (locale?: string): Messages =>
-  MESSAGES[normalizeLocale(locale)];
+export { normalizeLocale } from './locales';
+export type { AppLocale, Messages } from './message-types';
+export { getMessages } from './messages';
 
 export const useI18n = () => {
-  const router = useRouter();
-  const locale = normalizeLocale(router.locale);
-
+  const locale = normalizeLocale(useParams<{ locale: string }>().locale);
   return {
     locale,
     defaultLocale: DEFAULT_LOCALE,
@@ -24,4 +24,4 @@ export const useI18n = () => {
   };
 };
 
-export type { AppLocale, Messages };
+export const useLocalePathname = () => stripLocale(usePathname());

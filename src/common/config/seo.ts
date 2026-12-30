@@ -1,6 +1,8 @@
-import { getMessages, normalizeLocale } from '@/i18n';
-import { DEFAULT_LOCALE, LOCALES } from '@/i18n/messages';
-import type { AppLocale } from '@/i18n/messages/base';
+import type { Metadata } from 'next';
+
+import { getLocalePath, LOCALES, normalizeLocale } from '@/i18n/locales';
+import type { AppLocale } from '@/i18n/message-types';
+import { getMessages } from '@/i18n/messages';
 
 import { SITE_PROFILE_HANDLE, SITE_PROFILE_IMAGE, SITE_URL } from './site';
 
@@ -10,85 +12,57 @@ const OG_LOCALE: Record<AppLocale, string> = {
   en: 'en_US',
 };
 
-const normalizePath = (path = '/') => {
-  const [withoutHash = ''] = path.split('#');
-  const [withoutQuery] = withoutHash.split('?');
+export const getCanonicalUrl = (path: string, locale: AppLocale) =>
+  SITE_URL + getLocalePath(path, locale);
 
-  if (!withoutQuery || withoutQuery === '') {
-    return '/';
-  }
+export const getLanguageAlternates = (path: string) =>
+  Object.fromEntries(
+    LOCALES.map((locale) => [locale, getCanonicalUrl(path, locale)]),
+  );
 
-  for (const locale of LOCALES) {
-    const prefix = `/${locale}`;
-    if (withoutQuery === prefix) {
-      return '/';
-    }
-    if (withoutQuery.startsWith(`${prefix}/`)) {
-      return withoutQuery.slice(prefix.length);
-    }
-  }
+interface PageInfo {
+  title: string;
+  description?: string;
+  image?: string;
+  article?: { publishedTime: string; modifiedTime: string };
+}
 
-  return withoutQuery;
-};
-
-export const getLocalePath = (path = '/', locale?: string) => {
-  const normalizedLocale = normalizeLocale(locale);
-  const normalizedPath = normalizePath(path);
-
-  if (normalizedLocale === DEFAULT_LOCALE) {
-    return normalizedPath;
-  }
-
-  return normalizedPath === '/'
-    ? `/${normalizedLocale}`
-    : `/${normalizedLocale}${normalizedPath}`;
-};
-
-export const getCanonicalUrl = (path = '/', locale?: string) =>
-  `${SITE_URL}${getLocalePath(path, locale)}`;
-
-export const getLanguageAlternates = (path = '/') =>
-  LOCALES.map((locale) => ({
-    hrefLang: locale,
-    href: getCanonicalUrl(path, locale),
-  }));
-
-export const getDefaultSeo = (locale?: string, path = '/') => {
-  const normalizedLocale = normalizeLocale(locale);
-  const messages = getMessages(normalizedLocale);
-  const canonical = getCanonicalUrl(path, normalizedLocale);
-
+export function getPageMetadata(
+  language: string,
+  path: string,
+  info: PageInfo,
+): Metadata {
+  const locale = normalizeLocale(language);
+  const { site } = getMessages(locale);
+  const title = `${info.title} - ${site.name}`;
+  const description = info.description ?? site.description;
+  const canonical = getCanonicalUrl(path, locale);
+  const images = info.image
+    ? [info.image]
+    : [
+        { url: SITE_PROFILE_IMAGE, alt: site.name, width: 800, height: 600 },
+        { url: SITE_PROFILE_IMAGE, alt: site.name, width: 1200, height: 630 },
+      ];
   return {
-    defaultTitle: messages.site.title,
-    description: messages.site.description,
-    canonical,
-    languageAlternates: getLanguageAlternates(path),
+    title,
+    description,
+    robots: 'index,follow',
+    alternates: { canonical, languages: getLanguageAlternates(path) },
     openGraph: {
-      canonical,
-      title: messages.site.title,
-      description: messages.site.description,
-      type: 'website',
-      locale: OG_LOCALE[normalizedLocale],
-      images: [
-        {
-          url: SITE_PROFILE_IMAGE,
-          alt: messages.site.name,
-          width: 800,
-          height: 600,
-        },
-        {
-          url: SITE_PROFILE_IMAGE,
-          alt: messages.site.name,
-          width: 1200,
-          height: 630,
-        },
-      ],
-      site_name: messages.site.name,
+      title,
+      description,
+      url: canonical,
+      images,
+      locale: OG_LOCALE[locale],
+      siteName: site.name,
+      ...(info.article
+        ? { type: 'article', ...info.article, authors: [site.name] }
+        : { type: 'website' }),
     },
     twitter: {
-      handle: SITE_PROFILE_HANDLE,
+      card: 'summary_large_image',
+      creator: SITE_PROFILE_HANDLE,
       site: SITE_PROFILE_HANDLE,
-      cardType: 'summary_large_image',
     },
   };
-};
+}

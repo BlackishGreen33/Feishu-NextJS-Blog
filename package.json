@@ -2,6 +2,11 @@
   "name": "feishu-nextjs-blog",
   "version": "0.1.0",
   "private": true,
+  "sideEffects": [
+    "**/*.css",
+    "src/common/components/markdown/code-languages.ts",
+    "src/features/guestbook/firebase.ts"
+  ],
   "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "24.x"
@@ -13,12 +18,12 @@
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix . && corepack pnpm format",
+    "lint": "next typegen && oxlint .",
+    "lint:fix": "next typegen && oxlint --fix . && corepack pnpm format",
     "check:business": "node scripts/check-business.mjs",
     "check:go": "tsx scripts/prepare-go.ts && go mod verify && go vet ./... && go build ./...",
     "check:workflows": "actionlint .github/workflows/*.yml",
-    "typecheck": "tsc --noEmit --incremental false",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
     "format": "prettier --write .",
     "format:check": "prettier -c .",
     "test:watch": "rstest watch",
@@ -47,7 +52,6 @@
     "framer-motion": "^15.0.3",
     "gray-matter": "^4.0.3",
     "next": "16.5.3",
-    "next-seo": "^7.3.0",
     "next-themes": "^0.4.6",
     "nprogress": "^0.2.0",
     "react": "19.3.1",

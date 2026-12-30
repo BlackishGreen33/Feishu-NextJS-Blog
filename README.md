@@ -70,7 +70,7 @@ flowchart LR
     B --> C["Markdown"]
     B --> D["Article JSON Index"]
     B --> E["Downloaded Assets"]
-    C --> F["Next.js Pages Router"]
+    C --> F["Next.js App Router"]
     D --> F
     E --> F
     E --> G["Local Filesystem or Vercel Blob"]
@@ -90,7 +90,7 @@ flowchart LR
 | Interactive Features | Firebase, command palette, JS playground   |
 | Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
 
-頁面沿用 Pages Router。18 條 API 使用 Next.js 的[實驗性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 透過 `scripts/prepare-go.ts` 準備多語頁面資訊、課程目錄、文章契約與 Go 模組。
+頁面使用 App Router，繁中網址不加前綴，簡中與英文分別使用 `/zh-CN`、`/en`。18 條 API 使用 Next.js 的[實驗性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 透過 `scripts/prepare-go.ts` 準備多語頁面資訊、課程目錄、文章契約與 Go 模組。
 
 [網站功能與發布規則](BUSINESS.md)
 
@@ -106,11 +106,14 @@ flowchart LR
 ├── public/feishu-assets/      # 隨倉庫提供的資產
 ├── scripts/                    # 同步與倉庫工具腳本
 ├── src/
+│   ├── app/[locale]/          # 共用版面與多語頁面
 │   ├── app/api/               # Go 路由，使用 experimental.goRoutes
-│   ├── common/                 # 共用配置、版面、hooks、stores、UI helpers
-│   ├── modules/                # 頁面級功能模組
-│   ├── pages/                 # Pages Router 頁面
-│   └── server/blog/           # 預先渲染與 ISR 讀取文章
+│   ├── common/                # 共用元件、hooks、工具、資料契約與樣式
+│   ├── features/              # 依功能整理畫面、請求與狀態
+│   ├── i18n/                  # 語系、文案與翻譯型別
+│   ├── layouts/               # 網站版面與導覽
+│   ├── proxy.ts               # 語系判定與網址改寫
+│   └── server/                # 預先渲染與 SSR 使用的資料讀取
 ├── README.md
 ├── README.zh-CN.md
 └── README.en.md
@@ -311,7 +314,7 @@ Go 模組變更及每週掃描會執行 `corepack pnpm audit:go`，使用 govuln
 
 ## 鳴謝
 
-- [Rare UI](https://rareui.com/)：文章章節導航採用 Rail TOC；保留[獨立授權與署名](src/modules/blog/components/RARE_UI_LICENSE.md)。
+- [Rare UI](https://rareui.com/)：文章章節導航採用 Rail TOC；保留[獨立授權與署名](src/features/blog/toc/RARE_UI_LICENSE.md)。
 - [Feishu Open Platform](https://open.feishu.cn/)
 - [`feishu-docx`](https://www.npmjs.com/package/feishu-docx) ([表情符號對照表授權](internal/docx/NOTICE))
 - [Next.js](https://nextjs.org/)

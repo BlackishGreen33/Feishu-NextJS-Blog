@@ -1,6 +1,6 @@
 # 留言板認證、發布與分頁
 
-[留言板介面](../../src/modules/chat/BUSINESS.md) 負責登入和載入。Go 根據 Firebase 身分決定權限，資料存於 Realtime Database。文章下方的 Giscus 與 [DEV 舊評論](../../src/modules/blog/components/BUSINESS.md) 不共用這些留言。
+[留言板介面](../../src/features/guestbook/BUSINESS.md) 負責登入和載入。Go 根據 Firebase 身分決定權限，資料存於 Realtime Database。文章下方的 Giscus 與 [DEV 舊評論](../../src/features/blog/comments/BUSINESS.md) 不共用這些留言。
 
 ## 誰能看、誰能改
 
@@ -11,9 +11,9 @@
 
 ## 發布與限額
 
-1. [createGuestbookMessage](../../src/services/guestbook.ts) 把文字與 ID token 送到 [POST](../../src/app/api/guestbook/messages/route.go)。[Create](mutations.go) 去除首尾空白，拒絕空訊息或超過 500 個 UTF-16 單位的文字。部分 emoji 佔兩個單位。
+1. [createGuestbookMessage](../../src/features/guestbook/guestbook-api.ts) 把文字與 ID token 送到 [POST](../../src/app/api/guestbook/messages/route.go)。[Create](mutations.go) 去除首尾空白，拒絕空訊息或超過 500 個 UTF-16 單位的文字。部分 emoji 佔兩個單位。
 2. [reserve](mutations.go) 在 `meta/rate-limits/<uid>` 以 [Transaction](../firebase/database.go) 預留額度。每個 UID 自 `windowStartedAt` 起 60 秒最多三次，超過回 429。預留與訊息寫入分開，寫入失敗仍佔一次額度。
-3. `Create` 以隨機 ID 新增 `published` 訊息，名稱依序取登入名稱、電郵帳號或 `Guest`。瀏覽器以 [guestbookMutationSchema](../../src/common/schemas/guestbook.ts) 驗證成功回應後才更新畫面。
+3. `Create` 以隨機 ID 新增 `published` 訊息，名稱依序取登入名稱、電郵帳號或 `Guest`。瀏覽器以 [guestbookMutationSchema](../../src/features/guestbook/guestbook-schema.ts) 驗證成功回應後才更新畫面。
 
 ## 舊資料與分頁
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { articleListResponseSchema } from '../src/common/schemas/blog';
+import { articleListResponseSchema } from '../src/common/contracts/blog';
 
 export const checkGoApis = async (
   origin: string,

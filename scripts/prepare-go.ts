@@ -2,14 +2,14 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 
-import { loadMdxFiles } from '../src/common/libs/mdx';
 import {
   articleIndexSchema,
   articleSchema,
   articleSearchIndexSchema,
-} from '../src/common/schemas/blog';
+} from '../src/common/contracts/blog';
+import { blogSyncStateSchema } from '../src/common/contracts/blog-sync';
 import { DEFAULT_LOCALE, LOCALES, MESSAGES } from '../src/i18n/messages';
-import { blogSyncStateSchema } from '../src/server/blog/sync-state';
+import { loadMdxFiles } from '../src/server/mdx';
 
 const locales = Object.fromEntries(
   LOCALES.map((locale) => {

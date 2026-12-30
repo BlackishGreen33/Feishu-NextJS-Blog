@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { checkGoApis } from './smoke-api';
-import { articleSchema } from '../src/common/schemas/blog';
+import { articleSchema } from '../src/common/contracts/blog';
 
 const children = new Set<ChildProcess>();
 let cancelled = false;
@@ -244,19 +244,35 @@ const main = async () => {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
     assert(ready, 'Production server did not become ready');
-    for (const prefix of ['', '/en', '/zh-CN']) {
-      const page = await fetch(`${origin}${prefix}/blog/${slug}`, {
-        signal: AbortSignal.timeout(10_000),
-      });
-      assert.equal(page.status, 200);
-      assert(
-        (await page.text()).includes(marker),
-        'Article HTML must contain fixture body',
-      );
-      const redirect = await fetch(`${origin}${prefix}/blog/${alias}`, {
+    const request = (pathname: string, headers?: Record<string, string>) =>
+      fetch(origin + pathname, {
         redirect: 'manual',
         signal: AbortSignal.timeout(10_000),
+        ...(headers && { headers }),
       });
+
+    for (const [prefix, lang] of [
+      ['', 'zh-Hant'],
+      ['/en', 'en'],
+      ['/zh-CN', 'zh-Hans'],
+    ] as const) {
+      const page = await request(`${prefix}/blog/${slug}`);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert(html.includes(marker), 'Article HTML must contain fixture body');
+      assert(html.includes(`lang="${lang}"`), 'Incorrect document language');
+      assert(
+        html.includes(`href="${prefix}/blog"`),
+        'Back link must keep the locale',
+      );
+      assert(
+        html.includes(
+          `rel="canonical" href="http://localhost:3000${prefix}/blog/${encodedSlug}"`,
+        ),
+      );
+      for (const locale of ['zh-TW', 'zh-CN', 'en'])
+        assert(html.includes(`hrefLang="${locale}"`));
+      const redirect = await request(`${prefix}/blog/${alias}`);
       assert.equal(redirect.status, 308);
       assert.equal(
         redirect.headers.get('location'),
@@ -266,13 +282,75 @@ const main = async () => {
         `Permanent Unicode alias redirect passed: ${prefix || 'zh-TW'}\n`,
       );
     }
+
+    const blogQuery = '/blog?page=2&tag=css';
+    const english = { 'accept-language': 'en-US,en;q=0.9' };
+    for (const invalid of [
+      '/blog/%',
+      '/en/blog/%EA',
+      '/zh-CN/learn/%',
+      '/api/bad%',
+    ]) {
+      const response = await request(invalid);
+      assert.equal(response.status, 400, invalid);
+      await response.body?.cancel();
+    }
+
+    for (const missing of ['/blog/%25', '/unknown/%', '/images/bad%.svg']) {
+      const response = await request(missing);
+      assert.equal(response.status, 404, missing);
+      await response.body?.cancel();
+    }
+
+    const homeAlias = await request('/zh-TW/');
+    assert.equal(homeAlias.status, 200);
+    await homeAlias.body?.cancel();
+    const slash = await request('/zh-TW/blog/?page=2&tag=css');
+    assert.equal(slash.status, 308);
+    assert.equal(slash.headers.get('location'), blogQuery);
+    const preferred = await request(blogQuery, english);
+    assert.equal(preferred.status, 307);
+    assert.equal(preferred.headers.get('location'), '/en' + blogQuery);
+    const simplified = await request(blogQuery, {
+      ...english,
+      cookie: 'NEXT_LOCALE=' + 'zh-CN',
+    });
+    assert.equal(simplified.status, 307);
+    assert.equal(simplified.headers.get('location'), '/zh-CN' + blogQuery);
+    for (const prefix of ['', '/zh-TW', '/en', '/zh-CN']) {
+      const response = await request(prefix + blogQuery, {
+        ...english,
+        cookie: 'NEXT_LOCALE=' + (prefix ? 'en' : 'zh-TW'),
+      });
+      assert.equal(
+        response.status,
+        200,
+        'An explicit locale must not cause a redirect loop',
+      );
+      await response.body?.cancel();
+    }
+    for (const pathname of ['/api/blog', '/favicon/favicon.svg']) {
+      const resource = await request(pathname, english);
+      assert.equal(resource.status, 200, pathname);
+      await resource.body?.cancel();
+    }
+    const index = await request('/sitemap-0.xml', english);
+    assert.equal(index.status, 200);
+    const sitemap = await index.text();
+    assert(
+      sitemap.includes('/blog/' + slug + '</loc>') &&
+        !sitemap.includes('/zh-TW/'),
+    );
+    process.stdout.write(
+      'Locale negotiation, navigation, metadata and sitemap passed.\n',
+    );
     await checkGoApis(origin, slug, marker);
     for (const hidden of [draft.slug, `invalid-${alias}`]) {
-      const response = await fetch(`${origin}/blog/${hidden}`, {
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      });
+      const response = await request('/blog/' + hidden);
       assert.equal(response.status, 404);
+      const html = await response.text();
+      assert(html.includes('name="robots" content="noindex"'));
+      assert.match(html, /<title>[^<]+<\/title>/);
     }
     process.stdout.write(
       'Production HTTP smoke passed: Go APIs, reading, search, locale aliases, draft and identity boundaries.\n',

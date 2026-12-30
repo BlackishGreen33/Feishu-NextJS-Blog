@@ -22,13 +22,20 @@ const remoteImageHosts = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Keep /zh-TW/ as a home alias and drop the default prefix on slash redirects.
+  skipTrailingSlashRedirect: true,
+  async redirects() {
+    return [
+      { source: '/zh-TW/:path+/', destination: '/:path+', permanent: true },
+      {
+        source: '/:path((?!zh-TW/$).+)/',
+        destination: '/:path',
+        permanent: true,
+      },
+    ];
+  },
   experimental: { goRoutes: true },
   transpilePackages: ['eventsource-parser', 'react-syntax-highlighter'],
-  i18n: {
-    locales: ['zh-TW', 'zh-CN', 'en'],
-    defaultLocale: 'zh-TW',
-    localeDetection: false,
-  },
   images: {
     localPatterns: [
       {
