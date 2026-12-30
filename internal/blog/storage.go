@@ -76,7 +76,8 @@ func (s *Store) read(ctx context.Context, name string) ([]byte, error) {
 		return nil, fs.ErrInvalid
 	}
 	if s.client != nil {
-		result, err := s.client.Get(ctx, prefix+name, &blob.GetOptions{SkipCache: true})
+		// Public Blob stores reject the cache=0 query added by SkipCache.
+		result, err := s.client.Get(ctx, prefix+name, nil)
 		var missing *blob.NotFoundError
 		if errors.As(err, &missing) {
 			return nil, nil
