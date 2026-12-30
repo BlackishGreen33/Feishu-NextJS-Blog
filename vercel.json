@@ -1,13 +1,7 @@
 {
+  "fluid": true,
   "functions": {
-    "src/app/api/chat/route.go": {
-      "memory": 1024
-    },
-    "src/app/api/cron/feishu-sync/route.go": {
-      "memory": 1024
-    },
     "src/app/api/queues/feishu-sync/route.go": {
-      "memory": 1024,
       "experimentalTriggers": [
         {
           "type": "queue/v2beta",

@@ -285,6 +285,8 @@ Go 模組變更及每週掃描會執行 `corepack pnpm audit:go`，使用 govuln
 
 ### Vercel
 
+原生 Go 路由在 Vercel 上以容器執行。`vercel.json` 啟用 [Fluid Compute](https://vercel.com/docs/project-configuration/vercel-json#fluid)，記憶體沿用專案設定。聊天與同步的執行時限由各自 `route.go` 的 `MaxDuration` 決定。
+
 `vercel.json` 將 `feishu-sync` 主題綁到 Go 消費者。託管環境使用部署的 OIDC 憑證。本機測試佇列時僅使用本機代理提供的 `VERCEL_QUEUE_BASE_URL` 和 `VERCEL_QUEUE_TOKEN`。
 
 飛書文件事件會先送到 webhook，再由 Vercel Queue 延遲觸發同步：

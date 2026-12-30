@@ -286,6 +286,8 @@ CI runs `corepack pnpm audit:go` on Go module changes and weekly. It uses govuln
 
 ### Vercel
 
+Vercel runs native Go routes as containers. `vercel.json` enables [Fluid Compute](https://vercel.com/docs/project-configuration/vercel-json#fluid) and inherits project memory settings. The chat and sync routes set `MaxDuration` in their respective `route.go` files.
+
 `vercel.json` binds the `feishu-sync` topic to the Go consumer. Hosted functions use deployment OIDC. Local queue tests use `VERCEL_QUEUE_BASE_URL` and `VERCEL_QUEUE_TOKEN` from a loopback broker.
 
 Feishu document events are delivered to a webhook and then delayed through Vercel Queue:
