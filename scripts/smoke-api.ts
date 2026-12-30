@@ -48,7 +48,6 @@ export const checkGoApis = async (
   for (const [route, allow] of [
     ['blog', 'GET, HEAD, OPTIONS'],
     ['contact', 'OPTIONS, POST'],
-    ['views', 'GET, HEAD, OPTIONS, POST'],
   ] as const) {
     const options = await checkApi(route, 204, 'OPTIONS');
     assert.equal(options.headers.get('allow'), allow);
@@ -80,9 +79,6 @@ export const checkGoApis = async (
   assert.deepEqual(await (await checkApi('projects', 200)).json(), {
     status: true,
     data: [],
-  });
-  assert.deepEqual(await (await checkApi('views?slug=smoke', 200)).json(), {
-    views: 0,
   });
   assert.deepEqual(await (await checkApi('learn?slug=missing', 200)).json(), {
     count: 0,

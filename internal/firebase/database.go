@@ -111,13 +111,9 @@ func Write(ctx context.Context, path string, data any) error {
 }
 
 func Transaction(ctx context.Context, path string, update func(json.RawMessage) (any, bool, error)) (bool, error) {
-	return admin.transaction(ctx, path, update)
-}
-
-func (db database) transaction(ctx context.Context, path string, update func(json.RawMessage) (any, bool, error)) (bool, error) {
 	for range 25 {
 		var current json.RawMessage
-		tag, err := db.request(ctx, http.MethodGet, path, nil, nil, &current, http.Header{"X-Firebase-Etag": {"true"}})
+		tag, err := admin.request(ctx, http.MethodGet, path, nil, nil, &current, http.Header{"X-Firebase-Etag": {"true"}})
 		if err != nil {
 			return false, err
 		}
@@ -128,7 +124,7 @@ func (db database) transaction(ctx context.Context, path string, update func(jso
 		if err != nil || !commit {
 			return false, err
 		}
-		_, err = db.request(ctx, http.MethodPut, path, nil, next, nil, http.Header{"If-Match": {tag}})
+		_, err = admin.request(ctx, http.MethodPut, path, nil, next, nil, http.Header{"If-Match": {tag}})
 		if !errors.Is(err, errConflict) {
 			return err == nil, err
 		}

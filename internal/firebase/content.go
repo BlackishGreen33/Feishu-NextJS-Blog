@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
-	"errors"
 	"maps"
 	"net/http"
 	"slices"
@@ -119,43 +118,4 @@ func Projects(ctx context.Context) ([]Project, error) {
 
 func ValidKey(key string) bool {
 	return key != "" && !strings.ContainsAny(key, ".#$[]/") && !strings.ContainsFunc(key, func(r rune) bool { return r < 32 || r == 127 })
-}
-
-func viewCount(value any) float64 {
-	if count, ok := value.(float64); ok {
-		return count
-	}
-	record, _ := value.(map[string]any)
-	count, _ := record["views"].(float64)
-	return count
-}
-
-func Views(ctx context.Context, slug string, increment bool) (float64, error) {
-	if databaseURL() == "" {
-		return 0, nil
-	}
-	if !ValidKey(slug) {
-		return 0, errors.New("Invalid Firebase key")
-	}
-	path := "contentmeta/" + slug
-	if !increment {
-		var data any
-		_, err := public.request(ctx, http.MethodGet, path, nil, nil, &data, nil)
-		return viewCount(data), err
-	}
-	var count float64
-	_, err := public.transaction(ctx, path, func(raw json.RawMessage) (any, bool, error) {
-		var current any
-		if err := json.Unmarshal(raw, &current); err != nil {
-			return nil, false, err
-		}
-		record := Children(current)
-		if record == nil {
-			record = map[string]any{}
-		}
-		count = viewCount(current) + 1
-		record["slug"], record["views"] = slug, count
-		return record, true, nil
-	})
-	return count, err
 }

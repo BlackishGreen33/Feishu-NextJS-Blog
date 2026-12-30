@@ -12,7 +12,7 @@
 | 部落格閱讀         | `src/modules/blog`                                              | 列表、精選、網址、目錄與討論串             | [閱讀介面](src/modules/blog/BUSINESS.md) · [舊評論](src/modules/blog/components/BUSINESS.md) |
 | 站內搜尋與 AI 助手 | `src/modules/cmdpallete`、`internal/ai`                         | 命令面板、文章上下文、MiniMax 串流與取消   | [互動](src/modules/cmdpallete/BUSINESS.md) · [AI 回覆](internal/ai/BUSINESS.md)              |
 | 留言板             | `src/modules/chat`、`internal/guestbook`                        | 登入、公開分頁、限額、作者刪除與管理員操作 | [介面](src/modules/chat/BUSINESS.md) · [留言規則](internal/guestbook/BUSINESS.md)            |
-| 作品與瀏覽計數     | `src/modules/projects`、`internal/firebase`                     | 作品公開條件、列表與詳情、獨立計數         | [作品展示](src/modules/projects/BUSINESS.md) · [資料與計數](internal/firebase/BUSINESS.md)   |
+| 作品展示           | `src/modules/projects`、`internal/firebase`                     | 作品公開條件、列表與詳情                   | [作品頁面](src/modules/projects/BUSINESS.md) · [作品資料](internal/firebase/BUSINESS.md)     |
 | 活動儀表板         | `src/modules/dashboard`、`internal/services`                    | GitHub 貢獻與 WakaTime 統計的來源及空狀態  | [儀表板](src/modules/dashboard/BUSINESS.md)                                                  |
 | 聯絡與預約         | `src/modules/contact`、`internal/services`                      | 表單驗證、Web3Forms 送出與預約連結         | [聯絡表單](src/modules/contact/BUSINESS.md)                                                  |
 | 學習與程式練習     | `src/modules/learn`、`internal/learn`、`src/modules/playground` | 課程目錄、MDX、章節導航與瀏覽器執行        | [課程](src/modules/learn/BUSINESS.md) · [Playground](src/modules/playground/BUSINESS.md)     |
@@ -34,6 +34,6 @@
 
 ## 範圍與缺口
 
-- 依 [Go 路由](src/app/api)、[checkGoApis](scripts/smoke-api.ts) 及對應頁面追查。[goRoutes](next.config.js) 啟用的 8 個 Go 入口涵蓋 19 條 API，頁面的預先渲染與瀏覽器互動另由 TypeScript 負責。
-- [LEARN_CONTENTS](src/common/constant/learn.ts) 目前為空，未收錄實際課程。站內頁面未找到直接呼叫 `/api/projects` 或 `/api/views` 的程式。外部使用情況及正式環境的 `contentmeta` 讀寫權限待確認。
+- 依 [Go 路由](src/app/api)、[checkGoApis](scripts/smoke-api.ts) 及對應頁面追查。[goRoutes](next.config.js) 啟用的 8 個 Go 入口涵蓋 18 條 API，頁面的預先渲染與瀏覽器互動另由 TypeScript 負責。
+- [LEARN_CONTENTS](src/common/constant/learn.ts) 目前為空，未收錄實際課程。站內頁面未找到直接呼叫 `/api/projects` 的程式，外部使用情況待確認。
 - 倉庫無法確認正式環境的飛書訂閱與佇列投遞結果、Firebase 資料與存取規則、第三方帳號授權及實際郵件送達情況。此處只記錄程式對這些結果的處理。

@@ -29,7 +29,7 @@
   - Vercel 會為每個 Go 入口建立函式。新增入口前核對方案上限。Go 模組掃描略過帶方括號的路由目錄，由 `test:smoke` 透過 Next.js 編譯並驗收這些路由。
 - `internal`
   - `feishu` 讀來源，`docx` 轉換內容，`publish` 發布文章與資產，`blog` 讀寫索引並執行搜尋，`trigger` 處理 webhook、排程與佇列
-  - `firebase` 負責資料庫存取、作品與瀏覽量，`guestbook` 負責留言，`ai` 建立站內上下文並串接 MiniMax，`learn` 查課程，`services` 處理其他外部整合
+  - `firebase` 負責資料庫存取與作品查詢，`guestbook` 負責留言，`ai` 建立站內上下文並串接 MiniMax，`learn` 查課程，`services` 處理其他外部整合
 - `src/modules`
   - 頁面級 / 功能級 UI 組裝
   - 新的頁面邏輯優先放這裡，不要把大量 JSX 直接堆在 `src/pages`
@@ -44,7 +44,7 @@
 - `data/feishu-blog`、`public/feishu-assets`
   - 隨倉庫提供的文章與資產。本機同步寫入 `.cache/feishu-blog` 與 `public/local-feishu-assets`
 - Firebase 相關資料
-  - 目前作品資料與 views 類持久化資料都走 Firebase Realtime Database
+  - 作品、留言板與飛書同步狀態使用 Firebase Realtime Database
 
 ## 代理工作原則
 
@@ -108,7 +108,7 @@
   - `corepack pnpm format:check`
   - `corepack pnpm check:business`
   - `corepack pnpm check:workflows`（actionlint 1.7.12 須在 PATH，CI 以官方 archive SHA-256 核對後安裝）
-- Build job 使用 `corepack pnpm test:smoke`：複製建置輸入與依賴至系統暫存目錄、排除正式憑證，執行完整 production build／postbuild 與閱讀、全文搜尋、locale alias、草稿及 19 條 Go API 的 HTTP 檢查，結束後清理。
+- Build job 使用 `corepack pnpm test:smoke`：複製建置輸入與依賴至系統暫存目錄、排除正式憑證，執行完整 production build／postbuild 與閱讀、全文搜尋、locale alias、草稿及 18 條 Go API 的 HTTP 檢查，結束後清理。
 - Security 在依賴變更時執行 `corepack pnpm audit:production`，並在 Go 模組變更時執行 `corepack pnpm audit:go`。每週重查兩者。JavaScript 稽核的 exit 1 表示 high／critical，exit 2 表示掃描服務或工具失敗。
 - PR Gate 必須確認 Quality、Build、Security 全部成功；必要工作 cancelled／skipped 也失敗。
 - 業務規則由根 `BUSINESS.md` 逐層索引；規則變動須更新對應 owner，未影響規則時在 PR 說明理由。結構檢查不替代語義審查。

@@ -90,7 +90,7 @@ flowchart LR
 | Interactive Features | Firebase, command palette, JS playground   |
 | Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
 
-頁面沿用 Pages Router。19 條 API 使用 Next.js 的[實驗性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 透過 `scripts/prepare-go.ts` 準備多語頁面資訊、課程目錄、文章契約與 Go 模組。
+頁面沿用 Pages Router。18 條 API 使用 Next.js 的[實驗性 Go 路由](https://nextjs.org/blog/native-languages-in-nextjs)。`predev`、`prebuild` 和 `check:go` 透過 `scripts/prepare-go.ts` 準備多語頁面資訊、課程目錄、文章契約與 Go 模組。
 
 [網站功能與發布規則](BUSINESS.md)
 
@@ -275,7 +275,7 @@ corepack pnpm test:smoke
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-完整 CI 使用固定的 Quality、Build、Security 與 PR Gate。Quality 會執行 Rstest，沒有測試檔時允許通過。Build 會執行 `corepack pnpm test:smoke`，在暫存副本完成 production build／postbuild，並以本地 fixture 驗證閱讀、全文搜尋、舊網址、草稿與 19 條 API 的 HTTP 行為。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 會核對官方 archive 的 SHA-256。
+完整 CI 使用固定的 Quality、Build、Security 與 PR Gate。Quality 會執行 Rstest，沒有測試檔時允許通過。Build 會執行 `corepack pnpm test:smoke`，在暫存副本完成 production build／postbuild，並以本地 fixture 驗證閱讀、全文搜尋、舊網址、草稿與 18 條 API 的 HTTP 行為。`corepack pnpm check:workflows` 需要 PATH 中的 actionlint 1.7.12；CI 會核對官方 archive 的 SHA-256。
 
 相依異動 PR 使用 `corepack pnpm audit:production` 阻擋 production high／critical，其餘每週掃描；漏洞與掃描服務失敗分別以 exit 1／2 回報。PR Gate 只有在三個必要工作都成功時才通過。
 

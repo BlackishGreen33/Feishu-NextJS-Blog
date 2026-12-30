@@ -2,7 +2,6 @@ package api
 
 import (
 	"net/http"
-	"strings"
 
 	"feishu-nextjs-blog/internal/blog"
 	"feishu-nextjs-blog/internal/firebase"
@@ -24,7 +23,6 @@ var endpoints = map[string]struct{ get, post http.HandlerFunc }{
 	"now-playing":       {get: services.NowPlaying},
 	"projects":          {get: projects},
 	"read-stats":        {get: services.ReadStats},
-	"views":             {get: views, post: views},
 }
 
 func Public(w http.ResponseWriter, r *http.Request) {
@@ -65,22 +63,4 @@ func projects(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, 200, map[string]any{"status": true, "data": projects})
-}
-
-func views(w http.ResponseWriter, r *http.Request) {
-	increment := r.Method == http.MethodPost
-	slug := "undefined"
-	if values, ok := r.URL.Query()["slug"]; ok {
-		slug = strings.Join(values, ",")
-	}
-	count, err := firebase.Views(r.Context(), slug, increment)
-	if err != nil {
-		message := "Failed to fetch content meta"
-		if increment {
-			message = "Failed to update views count"
-		}
-		httpx.JSON(w, 500, map[string]string{"error": message})
-		return
-	}
-	httpx.JSON(w, 200, map[string]float64{"views": count})
 }

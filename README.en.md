@@ -91,7 +91,7 @@ flowchart LR
 | Interactive Features | Firebase, command palette, JS playground   |
 | Quality Gates        | Oxlint, Prettier, TypeScript, Rstest       |
 
-Pages use the Pages Router. All 19 API routes use [experimental Go handlers in Next.js](https://nextjs.org/blog/native-languages-in-nextjs). The `predev`, `prebuild` and `check:go` scripts run `scripts/prepare-go.ts` to prepare localized site data, the lesson catalog, article schemas and Go modules.
+Pages use the Pages Router. All 18 API routes use [experimental Go handlers in Next.js](https://nextjs.org/blog/native-languages-in-nextjs). The `predev`, `prebuild` and `check:go` scripts run `scripts/prepare-go.ts` to prepare localized site data, the lesson catalog, article schemas and Go modules.
 
 [Site features and publishing rules](BUSINESS.md)
 
@@ -276,7 +276,7 @@ Useful scripts:
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-CI uses fixed Quality, Build, Security and PR Gate checks. Quality runs Rstest and accepts an empty test suite. Build runs `corepack pnpm test:smoke`: an isolated temporary copy completes the production build and postbuild, then checks reading, body search, permanent aliases, draft visibility and the 19 API routes over HTTP. `corepack pnpm check:workflows` requires actionlint 1.7.12 on PATH; CI verifies the official archive with SHA-256.
+CI uses fixed Quality, Build, Security and PR Gate checks. Quality runs Rstest and accepts an empty test suite. Build runs `corepack pnpm test:smoke`: an isolated temporary copy completes the production build and postbuild, then checks reading, body search, permanent aliases, draft visibility and the 18 API routes over HTTP. `corepack pnpm check:workflows` requires actionlint 1.7.12 on PATH; CI verifies the official archive with SHA-256.
 
 Dependency changes run `corepack pnpm audit:production` and block production high/critical findings; a weekly workflow scans the remaining production tree. Vulnerabilities and audit service/tool failures use exit codes 1 and 2 respectively. PR Gate only passes when all three required jobs succeed.
 
