@@ -63,7 +63,6 @@ const main = async () => {
     // Copy only build inputs. Existing local cache, env files and output never enter the fixture.
     for (const name of [
       'src',
-      'cmd',
       'internal',
       'go.mod',
       'go.sum',

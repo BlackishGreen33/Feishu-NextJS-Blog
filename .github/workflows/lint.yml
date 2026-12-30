@@ -36,7 +36,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:go
       - name: Check Go formatting
-        run: test -z "$(gofmt -l cmd data internal src/app/api)"
+        run: test -z "$(gofmt -l data internal scripts src/app/api)"
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

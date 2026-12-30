@@ -5,7 +5,7 @@ loadEnvConfig(process.cwd());
 
 const result = spawnSync(
   'go',
-  ['run', './cmd/feishu-sync', ...process.argv.slice(2)],
+  ['run', './scripts/feishu-sync.go', ...process.argv.slice(2)],
   { stdio: 'inherit' },
 );
 if (result.error) throw result.error;

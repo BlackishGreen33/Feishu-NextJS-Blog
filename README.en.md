@@ -99,13 +99,14 @@ The App Router serves Traditional Chinese at unprefixed URLs, Simplified Chinese
 
 ```text
 .
-├── cmd/feishu-sync/           # Feishu sync command
 ├── internal/                  # Go business logic and integrations
 ├── .cache/feishu-blog/        # locally synced articles and indexes
 ├── public/local-feishu-assets/# locally downloaded assets
 ├── data/feishu-blog/          # seed articles and indexes
 ├── public/feishu-assets/      # seed assets
-├── scripts/                    # sync and repository utilities
+├── scripts/                   # sync and repository utilities
+│   ├── feishu-sync.ts         # loads the environment and starts the Go command
+│   └── feishu-sync.go         # runs the shared Feishu publishing workflow
 ├── src/
 │   ├── app/[locale]/          # shared layout and localized pages
 │   ├── app/api/               # Go handlers using experimental.goRoutes

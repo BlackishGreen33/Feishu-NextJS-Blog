@@ -42,7 +42,7 @@
 - `src/server`
   - 供 App Router 預先渲染、SSR 及建置腳本讀取文章、作品、GitHub 與課程資料。`blog/` 判定文章身分與舊網址，避免建置時依賴執行中的 API。
 - `scripts/feishu-sync.ts`
-  - 載入 Next.js 環境變數並啟動 `cmd/feishu-sync`
+  - 載入 Next.js 環境變數並啟動 `scripts/feishu-sync.go`
 - `data/feishu-blog`、`public/feishu-assets`
   - 隨倉庫提供的文章與資產。本機同步寫入 `.cache/feishu-blog` 與 `public/local-feishu-assets`
 - Firebase 相關資料

@@ -4,7 +4,7 @@
 
 ## 從來源到發布
 
-1. [predev、feishu:sync](../../package.json) 經 [spawnSync](../../scripts/feishu-sync.ts) 啟動 [main](../../cmd/feishu-sync/main.go)。開發模式帶 `--optional`，[feishu.New](../feishu/client.go) 缺 `FEISHU_APP_ID`、`FEISHU_APP_SECRET` 或 `FEISHU_SPACE_ID` 就跳過，不讀寫內容。其他同步錯誤在可選模式只記錄，手動命令預設失敗退出。[事件與排程](../trigger/BUSINESS.md) 也執行 [Sync](sync.go)。
+1. [predev、feishu:sync](../../package.json) 經 [spawnSync](../../scripts/feishu-sync.ts) 啟動 [main](../../scripts/feishu-sync.go)。開發模式帶 `--optional`，[feishu.New](../feishu/client.go) 缺 `FEISHU_APP_ID`、`FEISHU_APP_SECRET` 或 `FEISHU_SPACE_ID` 就跳過，不讀寫內容。其他同步錯誤在可選模式只記錄，手動命令預設失敗退出。[事件與排程](../trigger/BUSINESS.md) 也執行 [Sync](sync.go)。
 2. [Client.List、pages、readNode](../feishu/documents.go) 遞迴列出知識庫，每頁 50 筆，只收 docx。缺 `items`、空間不符、重複節點、`has_more` 卻缺少或重複 `page_token` 都中止整輪。合法空清單仍可發布空索引。
 3. [publication.prepare、documentState.matches](sync.go) 最多同時處理 3 份文件。先以 Slug 和節點核對舊文章，再用 [Client.Inspect](../feishu/documents.go) 讀來源。文件 ID、`contentVersion`（目前 2）、封面 token 均相同，且有相同 `revisionId` 才重用。來源沒有版本號時，改比對非空編輯時間 `objEditTime`。
 4. 需重建時，[render](article.go) 取得 `Client.Blocks`，交給 [docx.Render](../docx/render.go) 轉成正文、頁面中繼資料和媒體引用。缺少根頁、重複區塊 ID、找不到子區塊或樹形展開失敗都拒絕該次轉換。[parseBlock](../docx/blocks.go) 檢查提及、提醒及同步區塊等來源欄位。

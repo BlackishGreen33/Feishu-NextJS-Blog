@@ -98,13 +98,14 @@ flowchart LR
 
 ```text
 .
-├── cmd/feishu-sync/           # 飛書同步命令
 ├── internal/                  # Go 業務邏輯與外部服務
 ├── .cache/feishu-blog/        # 本機同步的索引與文章
 ├── public/local-feishu-assets/# 本機下載的資產
 ├── data/feishu-blog/          # 隨倉庫提供的文章資料
 ├── public/feishu-assets/      # 隨倉庫提供的資產
-├── scripts/                    # 同步與倉庫工具腳本
+├── scripts/                   # 同步與倉庫工具腳本
+│   ├── feishu-sync.ts         # 載入環境變數並啟動 Go 命令
+│   └── feishu-sync.go         # 呼叫共用的飛書發布流程
 ├── src/
 │   ├── app/[locale]/          # 共用版面與多語頁面
 │   ├── app/api/               # Go 路由，使用 experimental.goRoutes
