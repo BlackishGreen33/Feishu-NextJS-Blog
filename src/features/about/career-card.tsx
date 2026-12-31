@@ -1,4 +1,4 @@
-import { differenceInMonths, differenceInYears } from 'date-fns';
+import { differenceInMonths, differenceInYears, parseISO } from 'date-fns';
 import { BsBuildings as CompanyIcon } from 'react-icons/bs';
 import { HiChevronRight } from 'react-icons/hi';
 
@@ -21,16 +21,17 @@ const CareerCard = ({
   asOf,
 }: CareerProps & { asOf: number | null }) => {
   const { locale, messages } = useI18n();
+  const durationStart = parseISO(start_date);
   const durationEnd = end_date
-    ? new Date(end_date)
+    ? parseISO(end_date)
     : asOf === null
       ? null
       : new Date(asOf);
   const durationYears = durationEnd
-    ? differenceInYears(durationEnd, new Date(start_date))
+    ? differenceInYears(durationEnd, durationStart)
     : 0;
   const durationMonths = durationEnd
-    ? (differenceInMonths(durationEnd, new Date(start_date)) % 12) + 1
+    ? (differenceInMonths(durationEnd, durationStart) % 12) + 1
     : 0;
   const durationText = !durationEnd
     ? ''
@@ -39,7 +40,7 @@ const CareerCard = ({
       : `${durationYears > 0 ? `${durationYears} 年 ` : ''}${durationMonths} ${locale === 'zh-CN' ? '个月' : '個月'}`;
   const companyMeta = [company_legal_name, location].filter(Boolean);
   const detailMeta = [durationText, type, location_type].filter(Boolean);
-  const hasResponsibilities = Boolean(responsibilities?.length);
+  const projects = Object.entries(responsibilities ?? {});
 
   return (
     <div className='space-y-4 text-(--reader-text)'>
@@ -88,7 +89,7 @@ const CareerCard = ({
           </div>
         </div>
       </div>
-      {hasResponsibilities && (
+      {projects.length > 0 && (
         <details className='group'>
           <summary className='inline-flex min-h-9 list-none items-center gap-1 text-sm text-(--reader-muted) underline-offset-4 outline-offset-4 outline-(--reader-accent) hover:text-(--reader-text) focus-visible:outline-2 [&::-webkit-details-marker]:hidden'>
             <HiChevronRight
@@ -104,8 +105,13 @@ const CareerCard = ({
             </span>
           </summary>
           <ul className='mt-2 ml-5 list-disc space-y-2 text-sm leading-7 text-(--reader-muted)'>
-            {responsibilities?.map((item) => (
-              <li key={item}>{item}</li>
+            {projects.map(([name, description]) => (
+              <li key={name}>
+                <strong className='mr-1 font-semibold text-(--reader-text)'>
+                  {name}
+                </strong>{' '}
+                {description}
+              </li>
             ))}
           </ul>
         </details>

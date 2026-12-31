@@ -112,19 +112,62 @@ const zhCNMessages: Messages = {
       empty: '暂未提供教育资料',
       items: [
         {
+          school: '复旦大学（FDU）',
+          major: '计算与智能创新学院 · 计算机科学与技术',
+          logo: '/images/fudan.png',
+          location: '',
+          degree: '硕士研究生',
+          start_year: 2026,
+          end_year: null,
+          link: 'https://www.fudan.edu.cn/',
+          highlights: {
+            组织经历: [
+              { text: '复旦大学 CodeWisdom 实验室成员' },
+              { text: '复旦大学 Oriole 工作室成员' },
+            ],
+          },
+        },
+        {
           school: '华中师范大学（CCNU）',
-          major: '计算机学院软件工程',
+          major: '计算机学院 · 软件工程',
           logo: '/api/logo?key=ccnu',
           location: '',
-          degree: '',
+          degree: '本科',
           start_year: 2022,
           end_year: 2026,
           link: 'https://www.ccnu.edu.cn/',
-          highlights: [
-            '2024 年港澳台奖学金一等奖',
-            '2025 年港澳台奖学金二等奖',
-            '2024.06 - 2025.09 任职 i 华大网络文化工作室网络技术部门部长',
-          ],
+          highlights: {
+            组织经历: [
+              { text: '华中师范大学木犀团队前端组成员' },
+              { text: 'i 华大网络文化工作室网络技术部门部长' },
+            ],
+            奖学金: [
+              { text: '2024 年港澳台学生奖学金一等奖' },
+              { text: '2025 年港澳台学生奖学金二等奖' },
+            ],
+            竞赛荣誉: [
+              {
+                text: '第十五届全国大学生电子商务“创新、创意及创业”挑战赛',
+                award: '国赛二等奖',
+              },
+              {
+                text: '第十七届中国大学生计算机设计大赛大数据赛道',
+                award: '国赛二等奖',
+              },
+              {
+                text: '第十七届中国大学生计算机设计大赛人工智能赛道',
+                award: '国赛三等奖',
+              },
+              {
+                text: '第十八届中国大学生计算机设计大赛软件赛道',
+                award: '中南赛区一等奖',
+              },
+              {
+                text: '湖北省第十三届“挑战杯”大学生创业计划竞赛',
+                award: '省赛铜奖',
+              },
+            ],
+          },
         },
       ],
     },
@@ -140,10 +183,15 @@ const zhCNMessages: Messages = {
           location_type: '',
           type: '实习',
           start_date: '2024-07-01',
-          end_date: '2024-07-31',
+          end_date: '2024-08-31',
           industry: '',
           link: 'https://www.xyzq.com.cn/',
-          responsibilities: ['描述暂时保留'],
+          responsibilities: {
+            优理宝:
+              '参与鸿蒙版个人主页与基金专栏的 H5 开发，优化数据滚动加载，并通过 DSBridge 接入原生应用功能。',
+            'DSBridge 测试平台':
+              '使用 jQuery 重构内部 H5 测试页面，优化页面滚动、定位与组件扩展性，支持 Web 与原生应用之间的通信测试。',
+          },
         },
         {
           position: '前端开发实习生',
@@ -157,12 +205,21 @@ const zhCNMessages: Messages = {
           end_date: '2025-10-31',
           industry: '',
           link: 'https://www.bytedance.com/zh/',
-          responsibilities: ['描述暂时保留'],
+          responsibilities: {
+            'Lark IM':
+              '参与消息渲染与样式体系治理，统一多种消息类型的布局规则，重构消息数据流，并建立渲染性能监测机制。',
+            'Lark Ask':
+              '梳理知识问答的首屏请求链路与接口依赖，分析性能瓶颈，支持邮件等新知识来源与文件类型的接入。',
+            'Universe Design':
+              '参与组件库维护与 React 18 升级，解决组件白屏与图片预览定位问题，设计并实现可复用的 Lottie 动画组件。',
+            飞书效率先锋大赛:
+              '参与 MyAI 2.0 与网页导盲犬两款 AI 应用的原型开发，负责 MCP 多协议通信架构设计与实现，以及浏览器自动化工具的封装与整合。',
+          },
         },
         {
           position: '前端开发实习生',
           company: '字节跳动（ByteDance）',
-          company_legal_name: '抖音生活服务商品部门',
+          company_legal_name: '抖音生活服务商品基础部门',
           logo: 'BYTEDANCE_LOGO',
           location: '',
           location_type: '',
@@ -171,7 +228,16 @@ const zhCNMessages: Messages = {
           end_date: '2026-01-31',
           industry: '',
           link: 'https://www.bytedance.com/zh/',
-          responsibilities: ['描述暂时保留'],
+          responsibilities: {
+            抖音来客:
+              '参与商品发布流程简化、快捷入菜及随心团等业务迭代，优化商家的商品发布与操作体验。',
+            'A+模版平台':
+              '推动酒旅商品预约方式的配置化改造，实现商品价格与售卖规则的跨字段联动校验。',
+            'tobias 仓库':
+              '涵盖抖音来客 Web、App、小程序等应用，优化打包策略与依赖管理，开发 IDL 自动化裁剪工具，降低产物体积与首屏加载成本。',
+            'Formily 表单提效插件':
+              '设计并开发浏览器插件，支持表单数据读写、历史数据回填、团队数据共享与 AI 辅助填充。',
+          },
         },
       ],
     },

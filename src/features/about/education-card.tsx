@@ -18,7 +18,7 @@ const EducationCard = ({
   const header = <h4 className='text-lg leading-7 font-semibold'>{school}</h4>;
 
   const summaryItems = [degree, major].filter(Boolean);
-  const hasHighlights = Boolean(highlights?.length);
+  const groups = Object.entries(highlights ?? {});
 
   return (
     <div className='space-y-4 text-(--reader-text)'>
@@ -30,7 +30,7 @@ const EducationCard = ({
               width={40}
               height={40}
               alt={school}
-              className='size-10 rounded-md object-contain'
+              className='size-10 rounded-full bg-white object-contain'
             />
           ) : (
             <CompanyIcon size={40} aria-hidden='true' />
@@ -62,7 +62,7 @@ const EducationCard = ({
           )}
         </div>
       </div>
-      {hasHighlights && (
+      {groups.length > 0 && (
         <details className='group'>
           <summary className='inline-flex min-h-9 list-none items-center gap-1 text-sm text-(--reader-muted) outline-offset-4 outline-(--reader-accent) hover:text-(--reader-text) focus-visible:outline-2 [&::-webkit-details-marker]:hidden'>
             <HiChevronRight
@@ -77,11 +77,24 @@ const EducationCard = ({
               {messages.common.hideDetails}
             </span>
           </summary>
-          <ul className='mt-2 ml-5 list-disc space-y-2 text-sm leading-7 text-(--reader-muted)'>
-            {highlights?.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          {groups.map(([title, items]) => (
+            <section key={title} className='mt-3 space-y-1 text-sm leading-7'>
+              <h5 className='font-semibold'>{title}</h5>
+              <ul className='ml-5 list-disc space-y-1 text-balance text-(--reader-muted)'>
+                {items.map(({ text, award }) => (
+                  <li key={text}>
+                    {text}
+                    {award && (
+                      <strong className='ml-1 inline-block font-semibold text-(--reader-text)'>
+                        {' '}
+                        {award}
+                      </strong>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </details>
       )}
     </div>

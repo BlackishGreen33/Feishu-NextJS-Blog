@@ -10,7 +10,7 @@ export interface CareerProps {
   end_date: string | null;
   industry: string;
   link: string | null;
-  responsibilities?: string[];
+  responsibilities?: Record<string, string>;
 }
 
 export interface EducationProps {
@@ -22,5 +22,5 @@ export interface EducationProps {
   start_year: number;
   end_year: number | null;
   link: string;
-  highlights?: string[];
+  highlights?: Record<string, { text: string; award?: string }[]>;
 }

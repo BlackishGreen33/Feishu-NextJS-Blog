@@ -112,19 +112,62 @@ const zhTWMessages: Messages = {
       empty: '尚未提供教育資料',
       items: [
         {
+          school: '復旦大學（FDU）',
+          major: '計算與智能創新學院 · 計算機科學與技術',
+          logo: '/images/fudan.png',
+          location: '',
+          degree: '碩士研究生',
+          start_year: 2026,
+          end_year: null,
+          link: 'https://www.fudan.edu.cn/',
+          highlights: {
+            組織經歷: [
+              { text: '復旦大學 CodeWisdom 實驗室成員' },
+              { text: '復旦大學 Oriole 工作室成員' },
+            ],
+          },
+        },
+        {
           school: '華中師範大學（CCNU）',
-          major: '計算機學院軟件工程',
+          major: '計算機學院 · 軟體工程',
           logo: '/api/logo?key=ccnu',
           location: '',
-          degree: '',
+          degree: '本科',
           start_year: 2022,
           end_year: 2026,
           link: 'https://www.ccnu.edu.cn/',
-          highlights: [
-            '2024 年港澳台獎學金一等獎',
-            '2025 年港澳台獎學金二等獎',
-            '2024.06 - 2025.09 任職 i 華大網絡文化工作室網絡技術部門部長',
-          ],
+          highlights: {
+            組織經歷: [
+              { text: '華中師範大學木犀團隊前端組成員' },
+              { text: 'i 華大網絡文化工作室網絡技術部門部長' },
+            ],
+            獎學金: [
+              { text: '2024 年港澳台學生獎學金一等獎' },
+              { text: '2025 年港澳台學生獎學金二等獎' },
+            ],
+            競賽榮譽: [
+              {
+                text: '第十五屆全國大學生電子商務「創新、創意及創業」挑戰賽',
+                award: '國賽二等獎',
+              },
+              {
+                text: '第十七屆中國大學生計算機設計大賽大數據賽道',
+                award: '國賽二等獎',
+              },
+              {
+                text: '第十七屆中國大學生計算機設計大賽人工智慧賽道',
+                award: '國賽三等獎',
+              },
+              {
+                text: '第十八屆中國大學生計算機設計大賽軟體賽道',
+                award: '中南賽區一等獎',
+              },
+              {
+                text: '湖北省第十三屆「挑戰杯」大學生創業計畫競賽',
+                award: '省賽銅獎',
+              },
+            ],
+          },
         },
       ],
     },
@@ -140,10 +183,15 @@ const zhTWMessages: Messages = {
           location_type: '',
           type: '實習',
           start_date: '2024-07-01',
-          end_date: '2024-07-31',
+          end_date: '2024-08-31',
           industry: '',
           link: 'https://www.xyzq.com.cn/',
-          responsibilities: ['描述暫時保留'],
+          responsibilities: {
+            優理寶:
+              '參與鴻蒙版個人首頁與基金專欄的 H5 開發，優化資料滾動載入，並透過 DSBridge 串接原生應用功能。',
+            'DSBridge 測試平台':
+              '使用 jQuery 重構內部 H5 測試頁面，優化頁面滾動、定位與元件擴充性，支援 Web 與原生應用之間的通訊測試。',
+          },
         },
         {
           position: '前端開發實習生',
@@ -157,12 +205,21 @@ const zhTWMessages: Messages = {
           end_date: '2025-10-31',
           industry: '',
           link: 'https://www.bytedance.com/zh/',
-          responsibilities: ['描述暫時保留'],
+          responsibilities: {
+            'Lark IM':
+              '參與訊息渲染與樣式體系治理，統一多種訊息類型的佈局規則，重構訊息資料流，並建立渲染效能監測機制。',
+            'Lark Ask':
+              '梳理知識問答的首屏請求鏈路與介面依賴，分析效能瓶頸，支援郵件等新知識來源與文件類型的接入。',
+            'Universe Design':
+              '參與元件庫維護與 React 18 升級，解決元件白屏與圖片預覽定位問題，設計並實作可複用的 Lottie 動畫元件。',
+            飛書效率先鋒大賽:
+              '參與 MyAI 2.0 與網頁導盲犬兩款 AI 應用的原型開發，負責 MCP 多協議通訊架構設計與實作，以及瀏覽器自動化工具的封裝與整合。',
+          },
         },
         {
           position: '前端開發實習生',
           company: '字節跳動（ByteDance）',
-          company_legal_name: '抖音生活服務商品部門',
+          company_legal_name: '抖音生活服務商品基礎部門',
           logo: 'BYTEDANCE_LOGO',
           location: '',
           location_type: '',
@@ -171,7 +228,16 @@ const zhTWMessages: Messages = {
           end_date: '2026-01-31',
           industry: '',
           link: 'https://www.bytedance.com/zh/',
-          responsibilities: ['描述暫時保留'],
+          responsibilities: {
+            抖音來客:
+              '參與商品發布流程簡化、快捷入菜及隨心團等業務迭代，優化商家的商品發布與操作體驗。',
+            'A+模版平台':
+              '推動酒旅商品預約方式的配置化改造，實現商品價格與售賣規則的跨欄位聯動校驗。',
+            'tobias 倉庫':
+              '涵蓋抖音來客 Web、App、小程式等應用，優化打包策略與依賴管理，開發 IDL 自動化裁剪工具，降低產物體積與首屏載入成本。',
+            'Formily 表單提效插件':
+              '設計並開發瀏覽器插件，支援表單資料讀寫、歷史資料回填、團隊資料共享與 AI 輔助填寫。',
+          },
         },
       ],
     },

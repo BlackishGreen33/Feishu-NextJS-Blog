@@ -47,7 +47,7 @@ export const formatMonthYear = (date: string, locale?: string) => {
 
   const normalizedLocale = normalizeLocale(locale);
 
-  return format(new Date(date), MONTH_YEAR_FORMATS[normalizedLocale], {
+  return format(parseISO(date), MONTH_YEAR_FORMATS[normalizedLocale], {
     locale: getDateFnsLocale(normalizedLocale),
   });
 };

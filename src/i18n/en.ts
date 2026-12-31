@@ -118,19 +118,71 @@ const enMessages: Messages = {
       empty: 'No education entries yet.',
       items: [
         {
+          school: 'Fudan University (FDU)',
+          major:
+            'Computer Science and Technology, College of Computer Science and Artificial Intelligence',
+          logo: '/images/fudan.png',
+          location: '',
+          degree: 'Master’s student',
+          start_year: 2026,
+          end_year: null,
+          link: 'https://www.fudan.edu.cn/',
+          highlights: {
+            Organizations: [
+              { text: 'Member of the CodeWisdom Lab at Fudan University' },
+              { text: 'Member of Oriole Studio at Fudan University' },
+            ],
+          },
+        },
+        {
           school: 'Central China Normal University (CCNU)',
           major: 'Software Engineering, School of Computer Science',
           logo: '/api/logo?key=ccnu',
           location: '',
-          degree: '',
+          degree: 'Undergraduate',
           start_year: 2022,
           end_year: 2026,
           link: 'https://www.ccnu.edu.cn/',
-          highlights: [
-            'First Prize, Hong Kong-Macao-Taiwan Scholarship, 2024',
-            'Second Prize, Hong Kong-Macao-Taiwan Scholarship, 2025',
-            'Head of Network Technology, i Huada Network Culture Studio (2024.06 - 2025.09)',
-          ],
+          highlights: {
+            Organizations: [
+              {
+                text: 'Member of the Muxi frontend team at Central China Normal University',
+              },
+              {
+                text: 'Head of the Network Technology Department at i Huada Network Culture Studio',
+              },
+            ],
+            Scholarships: [
+              {
+                text: '2024 First-Class Scholarship for Students from Hong Kong, Macao and Taiwan',
+              },
+              {
+                text: '2025 Second-Class Scholarship for Students from Hong Kong, Macao and Taiwan',
+              },
+            ],
+            'Competition honors': [
+              {
+                text: '15th National College Student E-commerce Innovation, Creativity and Entrepreneurship Challenge',
+                award: 'National Second Prize',
+              },
+              {
+                text: '17th Chinese Collegiate Computing Competition, Big Data',
+                award: 'National Second Prize',
+              },
+              {
+                text: '17th Chinese Collegiate Computing Competition, Artificial Intelligence',
+                award: 'National Third Prize',
+              },
+              {
+                text: '18th Chinese Collegiate Computing Competition, Software',
+                award: 'First Prize, Central and Southern China Region',
+              },
+              {
+                text: '13th Hubei Challenge Cup College Student Entrepreneurship Plan Competition',
+                award: 'Provincial Bronze Award',
+              },
+            ],
+          },
         },
       ],
     },
@@ -146,10 +198,15 @@ const enMessages: Messages = {
           location_type: '',
           type: 'Internship',
           start_date: '2024-07-01',
-          end_date: '2024-07-31',
+          end_date: '2024-08-31',
           industry: '',
           link: 'https://www.xyzq.com.cn/',
-          responsibilities: ['Description kept as a placeholder for now.'],
+          responsibilities: {
+            Youlibao:
+              'Developed web pages for user profiles and the funds section of the HarmonyOS app. Improved how the pages load data during scrolling and used DSBridge to call native app features.',
+            'DSBridge testing platform':
+              'Rebuilt the internal web test pages with jQuery to test communication between web pages and native apps. Improved scrolling and positioning and made the components easier to extend.',
+          },
         },
         {
           position: 'Frontend Engineering Intern',
@@ -163,12 +220,21 @@ const enMessages: Messages = {
           end_date: '2025-10-31',
           industry: '',
           link: 'https://www.bytedance.com/zh/',
-          responsibilities: ['Description kept as a placeholder for now.'],
+          responsibilities: {
+            'Lark IM':
+              'Standardized layouts across message types, reworked how message data flows through the UI, and added monitoring for rendering performance.',
+            'Lark Ask':
+              'Mapped API requests and dependencies for the initial load of the knowledge Q&A interface, analyzed performance bottlenecks, and added support for new document types and knowledge sources such as email.',
+            'Universe Design':
+              'Maintained the component library and helped upgrade it to React 18. Fixed blank screens and image preview positioning issues and built a reusable Lottie animation component.',
+            'Feishu Efficiency Pioneer Competition':
+              'Helped build two AI prototypes, MyAI 2.0 and Web Guide Dog. Designed and implemented an MCP communication layer supporting multiple protocols and integrated browser automation tools for the AI assistants.',
+          },
         },
         {
           position: 'Frontend Engineering Intern',
           company: 'ByteDance',
-          company_legal_name: 'Douyin Life Services, Commerce Team',
+          company_legal_name: 'Douyin Life Services, Product Foundations Team',
           logo: 'BYTEDANCE_LOGO',
           location: '',
           location_type: '',
@@ -177,7 +243,16 @@ const enMessages: Messages = {
           end_date: '2026-01-31',
           industry: '',
           link: 'https://www.bytedance.com/zh/',
-          responsibilities: ['Description kept as a placeholder for now.'],
+          responsibilities: {
+            'Douyin Laike':
+              'Simplified how merchants publish products, helped roll out quick menu entry, and improved navigation for the Suixintuan group buying feature.',
+            'A+ Template Platform':
+              'Made booking options for hotels and travel products configurable and added cross-field validation for prices and sales rules.',
+            'tobias repository':
+              'Optimized bundling and dependency management for Douyin Laike’s web, app, and mini program code. Built a tool to automatically remove unused IDL code, reducing bundle sizes and the amount of code loaded on startup.',
+            'Formily browser extension':
+              'Designed and built a browser extension that reads and writes form fields, restores past entries, lets teams share form data, and uses AI to help fill in forms.',
+          },
         },
       ],
     },
