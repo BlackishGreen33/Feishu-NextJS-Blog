@@ -21,20 +21,96 @@ jobs:
       - name: 🔁 Trigger sync endpoint
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          SYNC_URL: https://blog.blackishgreen.dpdns.org/api/cron/feishu-sync
+          SYNC_URL: ${{ vars.SYNC_URL }}
         run: |
-          if [ -z "$CRON_SECRET" ]; then
-            echo "CRON_SECRET is not configured in GitHub Actions secrets."
+          target="$(node -e '
+            const fail = (message) => {
+              process.stderr.write(`${message}\n`);
+              process.exit(1);
+            };
+            const { CRON_SECRET: secret = "", SYNC_URL: raw = "" } = process.env;
+            if (!secret || /[\s\u0000-\u001f\u007f-\u009f]/.test(secret))
+              fail("CRON_SECRET is not configured or contains whitespace/control characters.");
+            const reject = (why) => fail(`SYNC_URL is invalid: ${why}`);
+            if (!raw || !/^[\x21-\x7e]+$/.test(raw))
+              reject("empty or has whitespace, control, or non-ASCII characters");
+            if (/%(?![0-9A-Fa-f]{2})/.test(raw))
+              reject("must not include invalid percent-encoding");
+            if (!raw.startsWith("https://"))
+              reject("must be an absolute https URL");
+            if (raw.includes("\\") || raw.includes("#"))
+              reject("must not include backslashes or fragments");
+            let url;
+            try {
+              url = new URL(raw);
+            } catch {
+              reject("not a parseable URL");
+            }
+            if (url.protocol !== "https:") reject("must be an absolute https URL");
+            const auth = raw.slice(8).split(/[/?#]/)[0];
+            if (!auth || auth.includes("@") || url.username)
+              reject("must not include user information");
+            const lower = auth.toLocaleLowerCase();
+            if (lower !== url.host && lower !== `${url.host}:443`)
+              reject("must keep the host and port or use the default 443 port");
+            if (raw.slice(8 + auth.length) !== url.pathname + url.search)
+              reject("must be a canonical URL");
+            if (/[\[\]]/.test(url.pathname))
+              reject("must not include brackets in the path");
+            if (
+              !url.hostname ||
+              (url.hostname.startsWith("[")
+                ? !/^\[[0-9a-f:.]+\]$/i.test(url.hostname)
+                : url.hostname.length > 253 ||
+                  !url.hostname
+                    .split(".")
+                    .every((label) =>
+                      /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label),
+                    ))
+            )
+              reject("must have a valid host");
+            if (url.port && (Number(url.port) < 1 || Number(url.port) > 65535))
+              reject("must have a valid port");
+            if (!url.pathname || url.pathname === "/")
+              reject("must include the complete endpoint path");
+            process.stdout.write(url.href);
+          ')" || exit 1
+
+          if [ -z "$target" ]; then
+            echo "SYNC_URL is invalid."
             exit 1
           fi
 
-          curl \
+          if ! status="$(curl \
+            -q \
+            --fail \
             --silent \
             --show-error \
-            --fail-with-body \
+            --globoff \
+            --proto "=https" \
+            --max-redirs 0 \
             --retry 2 \
             --retry-max-time 300 \
             --retry-all-errors \
             --max-time 300 \
+            --output /dev/null \
+            --write-out '%{http_code}' \
             -H "Authorization: Bearer $CRON_SECRET" \
-            "$SYNC_URL"
+            --url "$target")"; then
+            echo "Sync request failed before a successful response."
+            exit 1
+          fi
+
+          case "$status" in
+            2[0-9][0-9])
+              echo "Sync endpoint responded with HTTP $status."
+              ;;
+            [0-9][0-9][0-9])
+              echo "Sync endpoint returned unexpected HTTP status $status."
+              exit 1
+              ;;
+            *)
+              echo "Sync endpoint returned no valid HTTP status."
+              exit 1
+              ;;
+          esac

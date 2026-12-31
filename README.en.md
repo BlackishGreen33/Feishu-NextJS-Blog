@@ -301,10 +301,23 @@ Feishu document events are delivered to a webhook and then delayed through Verce
 - Debounce: sync 2 minutes after the last edit, with a 10-minute maximum wait during continuous editing
 - Firebase Realtime Database stores event deduplication, debounce state, and the global sync lease
 
-The workflow in `.github/workflows/feishu-sync.yml` still calls the sync endpoint as a missed-event safety net and reconciles subscriptions for new documents:
+The workflow in `.github/workflows/feishu-sync.yml` can be dispatched manually (`workflow_dispatch`) and calls the sync endpoint every 6 hours (`17 */6 * * *`) as a missed-event safety net and to reconcile subscriptions for new documents:
 
-- Endpoint: `/api/cron/feishu-sync`
-- Default schedule: every 6 hours to reduce the risk of exhausting the Vercel Blob Hobby quotas
+- Endpoint: the repository's GitHub Actions variable `SYNC_URL` specifies the full HTTPS URL (for example `https://<site>/api/cron/feishu-sync`)
+- Secret: the repository's GitHub Actions Secret `CRON_SECRET`, sent as a Bearer credential
+- The workflow keeps minimal permissions `{}`, a 10-minute timeout, and the existing retry settings
+
+`SYNC_URL` has no fallback and never falls back to a fixed domain. The workflow validates `SYNC_URL` with the runner's built-in standard URL parser as one valid HTTPS target (host case and explicit default port 443 are allowed); `CRON_SECRET` must not be empty, all whitespace, or contain whitespace/control characters. If either value is not configured or fails validation, the workflow exits nonzero before sending and makes no request. Only 2xx responses count as success; redirects are not followed and fail; response bodies and credentials are never written to logs.
+
+When using a fork or upgrading from an old version, first confirm that `.github/workflows/feishu-sync.yml` in the branch/commit to be run already uses `${{ vars.SYNC_URL }}` and has no hardcoded site, then set the `CRON_SECRET` Secret, `SYNC_URL` variable, and run it manually. Do not let the schedule run before that confirmation, or the old version may still call the original site.
+
+Before switching the production site, the site owner should check in order:
+
+1. Update to the version using `vars.SYNC_URL` and confirm the branch/commit and `.github/workflows/feishu-sync.yml` to be run.
+2. Confirm the Actions Secret `CRON_SECRET` (the existing production Secret can be reused) is non-empty, has no whitespace, and matches the server side; create it for a fork.
+3. Add or update the Actions variable `SYNC_URL` with the production sync endpoint (lowercase `https://`, valid host and endpoint path).
+4. Run the workflow once manually with `workflow_dispatch` and confirm success and that the log contains no credential, response body, or unexpected destination.
+5. Confirm the `17 */6 * * *` schedule and minimal permissions remain, then switch/enable the production schedule. Until configured, the workflow fails safely and does not call the original site.
 
 Recommended production configuration:
 
@@ -312,6 +325,7 @@ Recommended production configuration:
 - Firebase Admin credentials
 - `BLOB_READ_WRITE_TOKEN`
 - `CRON_SECRET`
+- GitHub Actions variable `SYNC_URL` and the matching `CRON_SECRET` Secret for `.github/workflows/feishu-sync.yml`
 - public site URL variables
 
 ## Acknowledgements

@@ -300,10 +300,23 @@ Go 模块变更及每周扫描会执行 `corepack pnpm audit:go`，使用 govuln
 - 防抖：最后一次修改后 2 分钟同步；持续修改最多等待 10 分钟
 - Firebase Realtime Database 保存事件去重、防抖状态与全局同步租约
 
-仓库里的 `.github/workflows/feishu-sync.yml` 仍会定时调用 Vercel 上的同步端点，作为漏事件时的安全网，并补订阅新文档：
+仓库里的 `.github/workflows/feishu-sync.yml` 可手动触发（`workflow_dispatch`），也会以每 6 小时一次（`17 */6 * * *`）调用同步端点，作为漏事件时的安全网，并补订阅新文档：
 
-- 端点：`/api/cron/feishu-sync`
-- 默认频率：每 6 小时一次（降低 Vercel Blob Hobby 配额耗尽风险）
+- 端点：由仓库的 GitHub Actions 变量 `SYNC_URL` 指定完整 HTTPS 网址（例如 `https://<站点>/api/cron/feishu-sync`）
+- 凭证：仓库的 GitHub Actions Secret `CRON_SECRET`，作为 Bearer 凭证发送
+- 工作流保留最小权限 `{}`、10 分钟超时与既有重试设置
+
+`SYNC_URL` 不设 fallback，也不会回退到任何固定网域。工作流以 runner 内置标准 URL 解析器验证 `SYNC_URL` 为单一有效 HTTPS 目标（允许主机大小写与明示预设端口 443）；`CRON_SECRET` 不得为空、全空白或含空白／控制字符。未设置或验证失败时，工作流在发送前以非零码结束，不发出请求。只有 2xx 响应视为成功，转址不跟随并以失败结束；响应正文与凭证都不写入日志。
+
+Fork 或从旧版本升级时，先确认「将执行的分支／commit」中的 `.github/workflows/feishu-sync.yml` 已改用 `${{ vars.SYNC_URL }}` 且没有写死站点，再设置 `CRON_SECRET` Secret、`SYNC_URL` 变量与手动执行；确认前不要让排程执行，以免旧版仍调用原站。
+
+正式站切换前，站主应按顺序核对：
+
+1. 更新到已使用 `vars.SYNC_URL` 的版本，核对将执行的分支／commit 与 `.github/workflows/feishu-sync.yml`。
+2. 核对 Actions Secret `CRON_SECRET`（原站已有可沿用）非空、无空白且与服务端相同；Fork 则新建此 Secret。
+3. 新增／更新 Actions 变量 `SYNC_URL` 为正式同步端点（小写 `https://`、有效 host 与端点路径）。
+4. 以 `workflow_dispatch` 手动执行一次，确认成功且日志没有凭证、响应正文或非预期目的地。
+5. 确认保留 `17 */6 * * *` 排程与最小权限后，才切换／启用正式站排程。尚未设置时工作流会安全失败，不会调用原站。
 
 推荐的生产环境配置：
 
@@ -311,6 +324,7 @@ Go 模块变更及每周扫描会执行 `corepack pnpm audit:go`，使用 govuln
 - Firebase Admin 凭证
 - `BLOB_READ_WRITE_TOKEN`
 - `CRON_SECRET`
+- GitHub Actions 变量 `SYNC_URL` 与对应的 `CRON_SECRET` Secret（供 `.github/workflows/feishu-sync.yml` 使用）
 - 对外可访问的站点 URL 变量
 
 ## 鸣谢
