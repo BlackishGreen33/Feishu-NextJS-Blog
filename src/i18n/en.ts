@@ -105,12 +105,14 @@ const enMessages: Messages = {
     },
     storyHtml: `
 <p>Hello, and thanks for visiting my website.</p>
-<p>I am BlackishGreen B.G., currently studying Software Engineering at Central China Normal University. My research and practice revolve around software engineering methods and complex system design.</p>
-<p>I started from modern web technologies like React and Next.js, then gradually built a stronger engineering mindset around framework internals, data flow, module boundaries, and long-term maintainability.</p>
-<p>Over the past year, I have been focusing more on AI engineering, exploring how large-model applications and agent systems can be turned into reliable, production-ready systems.</p>
-<p>During school, internships, and team projects, I have continued to sharpen my engineering skills. I have worked on complex business systems at ByteDance, including Feishu and Douyin Life Services, where I gained experience in large-scale product engineering and architecture optimization.</p>
-<p>I care deeply about communication, collaboration, and solving complex problems through practical engineering work.</p>
-<p>Going forward, I want to keep working at the intersection of software engineering and intelligent systems, especially on how large models can power complex, evolvable software systems.</p>
+<p>I’m BlackishGreen B.G., a master’s student at Fudan University’s CodeWisdom Lab. My research and engineering work focus on software engineering methods and how we build complex systems. I study how AI agents manage context and long-term memory, and how to use vision models to detect and locate defects in user interfaces.</p>
+<p>I focus on modern full-stack web development and applied AI engineering. My areas of expertise are software architecture for complex systems and engineering governance.</p>
+<p>I started with React and Next.js, developed a foundation in frontend engineering, and gradually expanded my work across the web stack. I pay close attention to how data flows through a system and where to draw module boundaries. I design abstractions with long-term maintainability in mind. When a particular design in a framework or system catches my interest, I explore the reasoning behind it, the trade-offs involved, and how it works under the hood.</p>
+<p>I explore how to integrate large language models and AI agents into real applications. Along the way, I’ve gained hands-on experience designing communication architectures that support multiple protocols, building interfaces that let agents use tools, and developing systems in which models guide task execution.</p>
+<p>While studying software engineering at Central China Normal University, I developed my engineering skills through competitions, campus tech teams, and internships. At ByteDance, I worked with the Feishu and Douyin Life Services teams to develop complex business systems, improve their architecture, and make development more efficient. That work gave me experience designing and governing enterprise software systems.</p>
+<p>I’m also part of the team at Fudan University’s Oriole Studio building WisePen, an AI-native platform for teaching, learning, and research in higher education.</p>
+<p>I value clear, efficient communication and teamwork. I enjoy learning by solving complex engineering problems, and I’m always looking for ways to combine established engineering practices with emerging AI technologies.</p>
+<p>I plan to continue working at the intersection of software engineering and intelligent systems, studying the methods and engineering practices behind complex software powered by large language models. I look forward to exchanging ideas and collaborating with talented people to build systems and products that people find genuinely useful.</p>
 `,
     education: {
       empty: 'No education entries yet.',
