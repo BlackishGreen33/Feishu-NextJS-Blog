@@ -4,7 +4,7 @@
 
 - [ThemeSwitcher](components/theme-switcher.tsx) 與其他瀏覽器介面使用 [useHasMounted](hooks/use-has-mounted.ts)。SSR／首次 hydration 顯示 placeholder，掛載後讀 next-themes resolvedTheme。精簡模式的 [AnimatedThemeToggler](components/animated-theme-toggler.tsx) 採用 Magic UI circle Theme Toggler 的 MIT 適配版，保留圓形按鈕與 light／dark setter。View Transition 從按鈕展開，250ms ease-out。減少動態效果、API 不可用或失敗時直接切換，卸載與結束時釋放動畫。完整選單沿用既有行為。
 - [useIsMobile](hooks/use-is-mobile.ts) 在 SSR 與首次 hydration 都先使用未初始化的 viewport，掛載後才讀寬度。保留初始 `<769` 公式，effect 同步後使用 `<821`，不合併既有 breakpoint。
-- [Image、shouldBypassOptimizer](components/image.tsx) 在來源改變時重置載入狀態和 `currentSrc`，出錯時才切換到已設定的備用圖片。`/feishu-assets/` 與 `/local-feishu-assets/` 開頭的路徑跳過圖片最佳化。
+- [Image、shouldBypassOptimizer](components/image.tsx) 在來源改變時重置載入狀態和 `currentSrc`，出錯時才切換到已設定的備用圖片。`/feishu-assets/` 與 `/local-feishu-assets/` 開頭的路徑跳過圖片最佳化。經歷與教育的 `/api/logo?` 圖片直接由瀏覽器請求，避免本機 Next.js 圖片最佳化器以模擬請求呼叫 Go 路由時回傳 500。
 - 語言與 URL 的唯一規則來源為 [語系與網址](../i18n/BUSINESS.md)。
 
 ## 程式碼與互動游標

@@ -13,7 +13,8 @@ type ImageProps = {
 
 const shouldBypassOptimizer = (src: NextImageProps['src']) =>
   typeof src === 'string' &&
-  (src.startsWith('/feishu-assets/') ||
+  (src.startsWith('/api/logo?') ||
+    src.startsWith('/feishu-assets/') ||
     src.startsWith('/local-feishu-assets/'));
 
 const Image = (props: ImageProps) => {
