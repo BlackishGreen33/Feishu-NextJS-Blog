@@ -69,9 +69,16 @@ type claims struct {
 }
 
 type viewer struct {
-	CanModerate     bool    `json:"canModerate"`
-	IsAuthenticated bool    `json:"isAuthenticated"`
-	UID             *string `json:"uid"`
+	CanModerate     bool `json:"canModerate"`
+	IsAuthenticated bool `json:"isAuthenticated"`
+}
+
+func ownsMessage(authorUID, viewerUID string) bool {
+	return authorUID != "" && authorUID == viewerUID
+}
+
+func (v viewer) canDelete(isOwnMessage bool) bool {
+	return v.IsAuthenticated && (v.CanModerate || isOwnMessage)
 }
 
 func authenticate(r *http.Request) (viewer, claims) {
@@ -90,8 +97,8 @@ func authenticate(r *http.Request) (viewer, claims) {
 	}
 	for uid := range strings.SplitSeq(httpx.Env("GUESTBOOK_ADMIN_UIDS"), ",") {
 		if strings.TrimSpace(uid) == c.Subject {
-			return viewer{true, true, &c.Subject}, c
+			return viewer{CanModerate: true, IsAuthenticated: true}, c
 		}
 	}
-	return viewer{false, true, &c.Subject}, c
+	return viewer{IsAuthenticated: true}, c
 }

@@ -2,8 +2,11 @@ package guestbook
 
 import (
 	"cmp"
+	_ "embed"
 	"encoding/base64"
 	"encoding/json"
+	"net/mail"
+	"strings"
 	"time"
 
 	"feishu-nextjs-blog/internal/firebase"
@@ -13,12 +16,27 @@ import (
 
 const profileImage = "https://avatars.githubusercontent.com/u/103036558?v=4"
 
+//go:embed site-contact.json
+var siteContactJSON []byte
+
+var siteContactEmail = parseSiteContactEmail(siteContactJSON)
+
+func parseSiteContactEmail(data []byte) string {
+	var contact struct {
+		Email string `json:"email"`
+	}
+	if err := json.Unmarshal(data, &contact); err != nil {
+		panic(err)
+	}
+	return strings.TrimSpace(contact.Email)
+}
+
 type cursor struct {
 	Created string `json:"created_at"`
 	ID      string `json:"id"`
 }
 
-type message struct {
+type messageRecord struct {
 	cursor
 	CreatedAt int64   `json:"createdAt"`
 	Updated   string  `json:"updated_at"`
@@ -32,6 +50,35 @@ type message struct {
 	Message   string  `json:"message"`
 	Status    string  `json:"status"`
 	Visible   bool    `json:"is_show"`
+}
+
+type publicMessage struct {
+	ID           string `json:"id"`
+	Created      string `json:"created_at"`
+	Name         string `json:"name"`
+	Image        string `json:"image"`
+	Message      string `json:"message"`
+	IsSiteOwner  bool   `json:"isSiteOwner"`
+	IsOwnMessage bool   `json:"isOwnMessage"`
+	CanDelete    bool   `json:"canDelete"`
+}
+
+func (m messageRecord) public(v viewer, viewerUID string) publicMessage {
+	name := strings.TrimSpace(m.Name)
+	_, mailboxErr := mail.ParseAddress(name)
+	// Older writes used the email account name when the provider supplied no display name.
+	emailName, _, hasDomain := strings.Cut(m.Email, "@")
+	if name == "" || mailboxErr == nil || name == m.UID || strings.EqualFold(name, m.Email) ||
+		(hasDomain && strings.EqualFold(name, emailName)) {
+		name = "Guest"
+	}
+	own := ownsMessage(m.UID, viewerUID)
+	return publicMessage{
+		ID: m.ID, Created: m.Created, Name: name, Image: m.Image, Message: m.Message,
+		IsSiteOwner:  siteContactEmail != "" && m.Email == siteContactEmail,
+		IsOwnMessage: own,
+		CanDelete:    v.canDelete(own),
+	}
 }
 
 func iso(ms int64) string { return time.UnixMilli(ms).UTC().Format("2006-01-02T15:04:05.000Z") }
@@ -64,14 +111,14 @@ func validStatus(status string) bool {
 	return status == "published" || status == "hidden" || status == "deleted"
 }
 
-func normalize(key string, record map[string]any) message {
+func normalize(key string, record map[string]any) messageRecord {
 	text := func(key, def string) string {
 		if s, ok := record[key].(string); ok {
 			return s
 		}
 		return def
 	}
-	m := message{
+	m := messageRecord{
 		UID: text("uid", ""), Name: text("name", "Guest"), Email: text("email", ""), Image: text("image", profileImage),
 		Message: text("message", ""), Status: text("status", ""),
 	}

@@ -15,7 +15,6 @@ interface MessageListProps {
   onDeleteMessage: (id: string) => void;
   onHideMessage: (id: string, status: GuestbookModerationStatus) => void;
   onLoadMore: () => void;
-  currentUserUid?: string | null;
   loadMoreLabel: string;
   loadingMoreLabel: string;
 }
@@ -30,7 +29,6 @@ const MessageList = ({
   onDeleteMessage,
   onHideMessage,
   onLoadMore,
-  currentUserUid,
   loadMoreLabel,
   loadingMoreLabel,
 }: MessageListProps) => {
@@ -107,11 +105,11 @@ const MessageList = ({
           messages.map((chat) => (
             <MessageItem
               key={chat.id}
+              {...chat}
+              canDelete={chat.canDelete && (!isWidget || chat.isOwnMessage)}
               canModerate={canModerate}
-              currentUserUid={currentUserUid ?? null}
               onDelete={onDeleteMessage}
               onModerate={onHideMessage}
-              {...chat}
             />
           ))
         ) : (

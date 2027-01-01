@@ -14,11 +14,11 @@ import (
 )
 
 type page struct {
-	Configured bool      `json:"configured"`
-	HasMore    bool      `json:"hasMore"`
-	Messages   []message `json:"messages"`
-	NextCursor *string   `json:"nextCursor"`
-	Viewer     viewer    `json:"viewer"`
+	Configured bool            `json:"configured"`
+	HasMore    bool            `json:"hasMore"`
+	Messages   []publicMessage `json:"messages"`
+	NextCursor *string         `json:"nextCursor"`
+	Viewer     viewer          `json:"viewer"`
 }
 
 func configuredPath() string {
@@ -31,9 +31,10 @@ func configuredPath() string {
 func List(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
 	path := configuredPath()
-	p := page{Configured: path != "", Messages: []message{}}
+	p := page{Configured: path != "", Messages: []publicMessage{}}
 	if p.Configured {
-		p.Viewer, _ = authenticate(r)
+		v, c := authenticate(r)
+		p.Viewer = v
 		query := r.URL.Query()
 		limit := 20
 		if values := query["limit"]; len(values) == 1 {
@@ -45,15 +46,20 @@ func List(w http.ResponseWriter, r *http.Request) {
 		if values := query["cursor"]; len(values) == 1 {
 			boundary = decodeCursor(values[0])
 		}
-		if err := p.load(r.Context(), path, limit, boundary); err != nil {
+		records, err := p.load(r.Context(), path, limit, boundary)
+		if err != nil {
 			fail(w, 500, "Guestbook request failed.")
 			return
+		}
+		for _, m := range records {
+			p.Messages = append(p.Messages, m.public(v, c.Subject))
 		}
 	}
 	httpx.JSON(w, 200, p)
 }
 
-func (p *page) load(ctx context.Context, path string, limit int, boundary *cursor) error {
+func (p *page) load(ctx context.Context, path string, limit int, boundary *cursor) ([]messageRecord, error) {
+	var messages []messageRecord
 	batchSize := min(max(limit*3, 30), 120)
 	seen := make(map[string]bool)
 	compare := compareMessages()
@@ -74,10 +80,10 @@ func (p *page) load(ctx context.Context, path string, limit int, boundary *curso
 			err = firebase.Read(ctx, path, &data)
 		}
 		if err != nil {
-			return err
+			return nil, err
 		}
 
-		batch := []message{}
+		batch := []messageRecord{}
 		for key, value := range firebase.Children(data) {
 			if record, ok := value.(map[string]any); ok {
 				m := normalize(key, record)
@@ -89,25 +95,25 @@ func (p *page) load(ctx context.Context, path string, limit int, boundary *curso
 		if len(batch) == 0 {
 			break
 		}
-		slices.SortFunc(batch, func(a, b message) int { return compare(a.cursor, b.cursor) })
+		slices.SortFunc(batch, func(a, b messageRecord) int { return compare(a.cursor, b.cursor) })
 		oldest := batch[0].cursor
 		boundary = &oldest
 		exhausted := unindexed || len(batch) < batchSize
-		visible := slices.DeleteFunc(batch, func(m message) bool { return !m.Visible || seen[m.ID] })
-		remaining := limit - len(p.Messages)
+		visible := slices.DeleteFunc(batch, func(m messageRecord) bool { return !m.Visible || seen[m.ID] })
+		remaining := limit - len(messages)
 		more = more || !exhausted || len(visible) > remaining
 		selected := visible[max(0, len(visible)-remaining):]
 		for _, m := range selected {
 			seen[m.ID] = true
 		}
-		p.Messages = append(selected, p.Messages...)
-		if exhausted || len(p.Messages) == limit {
+		messages = append(selected, messages...)
+		if exhausted || len(messages) == limit {
 			break
 		}
 	}
-	if more && len(p.Messages) > 0 {
-		cursor := p.Messages[0].encode()
+	if more && len(messages) > 0 {
+		cursor := messages[0].encode()
 		p.HasMore, p.NextCursor = true, &cursor
 	}
-	return nil
+	return messages, nil
 }

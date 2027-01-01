@@ -3,7 +3,7 @@ import { FiEyeOff as HideIcon, FiTrash2 as DeleteIcon } from 'react-icons/fi';
 import { MdAdminPanelSettings as AdminIcon } from 'react-icons/md';
 
 import Image from '@/common/components/image';
-import { SITE_CONTACT_EMAIL, SITE_PROFILE_IMAGE } from '@/common/config/site';
+import { SITE_PROFILE_IMAGE } from '@/common/config/site';
 import { useI18n } from '@/i18n';
 
 import { GuestbookModerationStatus, MessageProps } from './guestbook-schema';
@@ -13,30 +13,22 @@ interface MessageItemProps extends MessageProps {
   canModerate?: boolean;
   onDelete: (id: string) => void;
   onModerate: (id: string, status: GuestbookModerationStatus) => void;
-  currentUserUid?: string | null;
 }
 
 const MessageItem = ({
   canModerate = false,
+  canDelete,
   id,
-  uid,
   image,
   name,
-  email,
   message,
   created_at,
-  status,
+  isSiteOwner,
   onDelete,
   onModerate,
-  currentUserUid,
 }: MessageItemProps) => {
   const { messages } = useI18n();
-  const authorEmail = SITE_CONTACT_EMAIL;
   const avatarSrc = image || SITE_PROFILE_IMAGE;
-  const canDelete = Boolean(
-    currentUserUid && (currentUserUid === uid || canModerate),
-  );
-  const canHide = Boolean(canModerate && status === 'published');
 
   const pattern = /@([^:]+):/g;
   const modifiedMessage = message?.split(pattern).map((part, index) => {
@@ -78,7 +70,7 @@ const MessageItem = ({
             <div className='text-sm font-medium text-neutral-700 dark:text-neutral-300'>
               {name}
             </div>
-            {authorEmail && email === authorEmail && (
+            {isSiteOwner && (
               <div className='text-medium flex items-center gap-0.5 rounded-full bg-gradient-to-bl from-purple-800 via-violet-900 to-purple-800 px-1.5 py-0.5 text-violet-50'>
                 <AdminIcon size={13} />
                 <span className='text-[10px]'>
@@ -100,24 +92,28 @@ const MessageItem = ({
           >
             {modifiedMessage}
           </p>
-          <div className='flex items-center gap-3'>
-            {canHide && (
-              <HideIcon
-                size={17}
+          <div className='flex items-center gap-3 pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100'>
+            {canModerate && (
+              <button
+                type='button'
                 title={messages.guestbook.hideAction}
                 aria-label={messages.guestbook.hideAction}
-                className='hidden cursor-pointer text-amber-500 group-hover:flex'
+                className='cursor-pointer text-amber-500'
                 onClick={handleHideMessage}
-              />
+              >
+                <HideIcon size={17} />
+              </button>
             )}
             {canDelete && (
-              <DeleteIcon
-                size={17}
+              <button
+                type='button'
                 title={messages.guestbook.deleteAction}
                 aria-label={messages.guestbook.deleteAction}
-                className='hidden cursor-pointer text-red-500 group-hover:flex'
+                className='cursor-pointer text-red-500'
                 onClick={handleDeleteMessage}
-              />
+              >
+                <DeleteIcon size={17} />
+              </button>
             )}
           </div>
         </div>

@@ -88,7 +88,17 @@ export const checkGoApis = async (
     { data: [] },
   );
   await checkApi('content?category=..%2F..', 400);
-  await checkApi('guestbook/messages', 200);
+  const guestbook = await checkApi('guestbook/messages', 200);
+  assert.deepEqual(await guestbook.json(), {
+    configured: false,
+    hasMore: false,
+    messages: [],
+    nextCursor: null,
+    viewer: { canModerate: false, isAuthenticated: false },
+  });
+  await checkApi('guestbook/messages', 503, 'POST', {
+    message: 'Smoke fixture',
+  });
   await checkApi('guestbook/messages/smoke', 503, 'DELETE');
   await checkApi('guestbook/messages/smoke/moderation', 503, 'PATCH', {
     status: 'hidden',

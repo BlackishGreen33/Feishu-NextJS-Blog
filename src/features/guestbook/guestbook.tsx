@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { User } from 'firebase/auth';
 
 import EmptyState from '@/common/components/empty-state';
 import { useI18n } from '@/i18n';
@@ -42,9 +43,14 @@ const mergeMessages = (messages: MessageProps[]) => {
   return [...merged.values()].sort(sortMessages);
 };
 
-const Guestbook = ({ isWidget = false }: { isWidget?: boolean }) => {
+const GuestbookContent = ({
+  isWidget,
+  user,
+}: {
+  isWidget: boolean;
+  user: User | null;
+}) => {
   const { messages } = useI18n();
-  const { user } = useFirebaseGuestbookAuth();
   const [chatMessages, setChatMessages] = useState<MessageProps[]>([]);
   const [isChatConfigured, setChatConfigured] = useState(true);
   const [isLoadingMessages, setLoadingMessages] = useState(true);
@@ -54,7 +60,6 @@ const Guestbook = ({ isWidget = false }: { isWidget?: boolean }) => {
   const [viewer, setViewer] = useState<GuestbookViewer>({
     canModerate: false,
     isAuthenticated: false,
-    uid: null,
   });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const pageSize = useMemo(
@@ -159,15 +164,14 @@ const Guestbook = ({ isWidget = false }: { isWidget?: boolean }) => {
       const response = await moderateGuestbookMessage({ id, status, user });
 
       setViewer(response.viewer);
-      setChatMessages((currentMessages) => {
-        const nextMessages = currentMessages.map((message) =>
-          message.id === id && response.message ? response.message : message,
-        );
-
-        return status === 'published'
-          ? nextMessages
-          : nextMessages.filter((message) => message.id !== id);
-      });
+      const updatedMessage = response.message;
+      setChatMessages((currentMessages) =>
+        updatedMessage
+          ? currentMessages.map((message) =>
+              message.id === id ? updatedMessage : message,
+            )
+          : currentMessages.filter((message) => message.id !== id),
+      );
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(
@@ -214,7 +218,6 @@ const Guestbook = ({ isWidget = false }: { isWidget?: boolean }) => {
         onDeleteMessage={(id) => {
           void handleDeleteMessage(id);
         }}
-        currentUserUid={user?.uid ?? null}
       />
       {errorMessage ? (
         <p className='px-4 pb-3 text-sm text-red-500'>{errorMessage}</p>
@@ -226,6 +229,13 @@ const Guestbook = ({ isWidget = false }: { isWidget?: boolean }) => {
       )}
     </>
   );
+};
+
+const Guestbook = ({ isWidget = false }: { isWidget?: boolean }) => {
+  const { user } = useFirebaseGuestbookAuth();
+
+  // Per-message controls belong to the viewer that loaded the list.
+  return <GuestbookContent key={user?.uid} isWidget={isWidget} user={user} />;
 };
 
 export default Guestbook;

@@ -2,13 +2,14 @@ import { useI18n } from '@/i18n';
 import { getMessages } from '@/i18n/messages';
 
 import { getPublicEnv } from './env';
+import siteContact from '../../../internal/guestbook/site-contact.json';
 
 export const SITE_URL = getPublicEnv().siteUrl || 'http://localhost:3000';
 export const SITE_PROFILE_HANDLE = '@BlackishGreen33';
 export const SITE_PROFILE_IMAGE =
   'https://avatars.githubusercontent.com/u/103036558?v=4';
 export const SITE_GITHUB_URL = 'https://github.com/BlackishGreen33';
-export const SITE_CONTACT_EMAIL = 's5460703@gmail.com';
+export const SITE_CONTACT_EMAIL = siteContact.email.trim();
 export const SITE_DEFAULT_BLOG_COVER = '/images/blog-cover-personal.svg';
 export const SITE_WAKATIME_URL = '';
 export const SITE_RESUME_URL = '/documents/blackishgreen-bg-resume.pdf';

@@ -9,9 +9,6 @@ const GuestbookUserInfo = ({ isWidget = false }: { isWidget?: boolean }) => {
   const { messages } = useI18n();
   const { user, signOutUser } = useFirebaseGuestbookAuth();
 
-  const userName = user?.displayName ?? user?.email ?? null;
-  const userEmail = user?.email ?? null;
-
   return user ? (
     <div
       className={clsx(
@@ -21,8 +18,7 @@ const GuestbookUserInfo = ({ isWidget = false }: { isWidget?: boolean }) => {
     >
       <div className='flex flex-wrap gap-1 text-neutral-500'>
         <p>{messages.guestbook.loggedInAs}</p>
-        <p className='font-medium'>{userName}</p>
-        <p>({userEmail})</p>
+        <p className='font-medium'>{user.displayName?.trim() || 'Guest'}</p>
       </div>
       {!isWidget && (
         <>

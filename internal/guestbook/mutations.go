@@ -19,9 +19,14 @@ func fail(w http.ResponseWriter, status int, message string) {
 	httpx.JSON(w, status, map[string]string{"error": message})
 }
 
-func respond(w http.ResponseWriter, status int, m message, v viewer) {
+func respond(w http.ResponseWriter, status int, m messageRecord, v viewer, viewerUID string) {
 	w.Header().Set("Cache-Control", "private, no-store")
-	httpx.JSON(w, status, map[string]any{"message": m, "viewer": v})
+	var message *publicMessage
+	if m.Visible {
+		item := m.public(v, viewerUID)
+		message = &item
+	}
+	httpx.JSON(w, status, map[string]any{"message": message, "viewer": v})
 }
 
 func reserve(ctx context.Context, path, uid string) (bool, error) {
@@ -85,18 +90,17 @@ func Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := time.Now().UnixMilli()
-	emailName, _, _ := strings.Cut(c.Email, "@")
-	m := message{
+	m := messageRecord{
 		cursor:    cursor{Created: iso(now), ID: rand.Text()},
 		CreatedAt: now, Updated: iso(now), UpdatedAt: now,
 		Email: c.Email, UID: c.Subject, Image: cmp.Or(c.Picture, profileImage),
-		Name: cmp.Or(c.Name, emailName, "Guest"), Message: text, Status: "published", Visible: true,
+		Name: cmp.Or(strings.TrimSpace(c.Name), "Guest"), Message: text, Status: "published", Visible: true,
 	}
 	if err := firebase.Write(r.Context(), path+"/"+m.ID, m); err != nil {
 		fail(w, 500, "Guestbook request failed.")
 		return
 	}
-	respond(w, 201, m, v)
+	respond(w, 201, m, v, c.Subject)
 }
 
 func Delete(w http.ResponseWriter, r *http.Request) {
@@ -143,7 +147,7 @@ func update(w http.ResponseWriter, r *http.Request, moderating bool) {
 		fail(w, 404, "Message not found.")
 		return
 	}
-	var m message
+	var m messageRecord
 	notFound := errors.New("Message not found.")
 	denied := errors.New(forbidden)
 	_, err := firebase.Transaction(r.Context(), path+"/"+id, func(raw json.RawMessage) (any, bool, error) {
@@ -151,7 +155,8 @@ func update(w http.ResponseWriter, r *http.Request, moderating bool) {
 		if json.Unmarshal(raw, &record) != nil || record == nil {
 			return nil, false, notFound
 		}
-		if !v.CanModerate && record["uid"] != c.Subject {
+		authorUID, _ := record["uid"].(string)
+		if !v.canDelete(ownsMessage(authorUID, c.Subject)) {
 			return nil, false, denied
 		}
 		now := time.Now().UnixMilli()
@@ -170,7 +175,7 @@ func update(w http.ResponseWriter, r *http.Request, moderating bool) {
 	case denied:
 		fail(w, 403, forbidden)
 	case nil:
-		respond(w, 200, m, v)
+		respond(w, 200, m, v, c.Subject)
 	default:
 		fail(w, 500, failed)
 	}
