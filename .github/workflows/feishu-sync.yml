@@ -25,13 +25,13 @@ jobs:
         run: |
           target="$(node -e '
             const fail = (message) => {
-              process.stderr.write(`${message}\n`);
+              process.stderr.write(message + "\n");
               process.exit(1);
             };
             const { CRON_SECRET: secret = "", SYNC_URL: raw = "" } = process.env;
             if (!secret || /[\s\u0000-\u001f\u007f-\u009f]/.test(secret))
               fail("CRON_SECRET is not configured or contains whitespace/control characters.");
-            const reject = (why) => fail(`SYNC_URL is invalid: ${why}`);
+            const reject = (why) => fail("SYNC_URL is invalid: " + why);
             if (!raw || !/^[\x21-\x7e]+$/.test(raw))
               reject("empty or has whitespace, control, or non-ASCII characters");
             if (/%(?![0-9A-Fa-f]{2})/.test(raw))
@@ -51,7 +51,7 @@ jobs:
             if (!auth || auth.includes("@") || url.username)
               reject("must not include user information");
             const lower = auth.toLocaleLowerCase();
-            if (lower !== url.host && lower !== `${url.host}:443`)
+            if (lower !== url.host && lower !== (url.host + ":443"))
               reject("must keep the host and port or use the default 443 port");
             if (raw.slice(8 + auth.length) !== url.pathname + url.search)
               reject("must be a canonical URL");
